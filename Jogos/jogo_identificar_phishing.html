@@ -1,0 +1,1476 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Jogo - Identificar Phishing</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Press+Start+2P&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #1a1a1a;
+      --panel: #121932;
+      --panel-2: #0f1530;
+      --accent: #64ffda;
+      --accent-2: #00e5a8;
+      --ink: #e6f1ff;
+      --muted: #90a3bf;
+      --danger: #ff6b6b;
+      --ok: #7CFC00;
+      --warning: #ffd166;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 20px 12px 40px;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      min-height: 100vh;
+      background-image:
+        radial-gradient(ellipse at 20% 0%, rgba(100,255,218,.05) 0 60%, transparent 60%),
+        radial-gradient(ellipse at 120% 10%, rgba(0,229,168,.05) 0 60%, transparent 60%),
+        linear-gradient(90deg, rgba(255,255,255,.02) 1px, transparent 1px),
+        linear-gradient(0deg, rgba(255,255,255,.02) 1px, transparent 1px);
+      background-size: auto, auto, 32px 32px, 32px 32px;
+    }
+
+    .game-header {
+      max-width: 980px;
+      width: 100%;
+      padding: 0 0 12px;
+    }
+
+    .badge {
+      display: inline-flex;
+      gap: 8px;
+      align-items: center;
+      font-size: 12px;
+      color: #0a1733;
+      background: var(--accent);
+      padding: 8px 10px;
+      border-radius: 12px;
+      font-weight: 700;
+      box-shadow: 0 3px 0 #0fd1a4;
+    }
+
+    .container {
+      background: linear-gradient(180deg, var(--panel) 0%, var(--panel-2) 100%);
+      border: 4px solid #1f2a4a;
+      border-radius: 18px;
+      box-shadow: 0 0 0 3px #0c132a, 0 10px 24px rgba(0,0,0,.45);
+      padding: 24px;
+      max-width: 980px;
+      width: 100%;
+    }
+
+    h1 {
+      margin-top: 0;
+      font-family: 'Press Start 2P', system-ui;
+      font-size: clamp(15px, 2.2vw, 26px);
+      line-height: 1.4;
+      text-align: center;
+      color: var(--accent);
+    }
+
+    h2 {
+      margin-top: 0;
+      font-family: 'Press Start 2P', system-ui;
+      font-size: 14px;
+      line-height: 1.4;
+      color: var(--accent);
+    }
+
+    p { margin: 0.4rem 0; }
+
+    button {
+      border: none;
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      background: var(--accent);
+      color: #0a1733;
+      font-weight: 700;
+      font-family: Inter, system-ui, sans-serif;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background 0.2s;
+      white-space: nowrap;
+    }
+
+    button:hover {
+      background: var(--accent-2);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(100, 255, 218, 0.25);
+    }
+
+    button:active { transform: translateY(0); box-shadow: none; }
+
+    .btn-secondary {
+      background: var(--panel);
+      color: var(--ink);
+      border: 1px solid #1f2a4a;
+    }
+    .btn-secondary:hover { background: #1b2447; box-shadow: none; }
+
+    .hidden { display: none; }
+
+    #intro { text-align: center; margin-bottom: 16px; }
+    #intro ul {
+      text-align: left;
+      max-width: 760px;
+      margin: 8px auto 16px;
+      padding-left: 18px;
+      font-size: 0.9rem;
+      color: #b5c8ff;
+    }
+
+    #status-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    #status-bar {
+      font-size: 0.85rem;
+      background: var(--panel);
+      border-radius: 999px;
+      padding: 6px 14px;
+      display: inline-flex;
+      gap: 12px;
+      align-items: center;
+      border: 1px solid #1f2a4a;
+      flex-wrap: wrap;
+    }
+
+    #status-bar span.label { color: var(--muted); }
+    #status-bar span.value { color: var(--ink); font-weight: 600; }
+
+    #game { margin-top: 8px; }
+    #msgArea { margin-top: 10px; }
+
+    .msg-card {
+      background: rgba(255,255,255,0.03);
+      border-radius: 12px;
+      border: 1px solid #1f2a4a;
+      padding: 16px 18px;
+      font-size: 0.9rem;
+      color: var(--ink);
+    }
+
+    .msg-top {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .msg-context {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .chip {
+      font-size: 0.75rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #0f2240;
+      border: 1px solid #243458;
+      color: #b5c8ff;
+      display: inline-flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .msg-header {
+      border-bottom: 1px solid #1f2a4a;
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+    }
+
+    .msg-header-row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 4px;
+      flex-wrap: wrap;
+    }
+
+    .msg-header-label { color: var(--muted); min-width: 88px; }
+
+    .msg-body { line-height: 1.55; white-space: pre-line; }
+    .msg-body strong { font-weight: 600; }
+
+    .clickable {
+      cursor: pointer;
+      display: inline-block;
+      border-radius: 4px;
+      padding: 2px 3px;
+      transition: background 0.15s, box-shadow 0.15s;
+      box-shadow: 0 0 0 2px rgba(255, 51, 0, 0.45);
+      position: relative;
+      white-space: normal;
+    }
+
+    .clickable::before {
+      content: "🔍 ";
+      opacity: 0.55;
+      font-size: 0.75em;
+    }
+
+    .clickable:hover {
+      background: rgba(100, 255, 218, 0.06);
+      box-shadow: 0 0 0 1px rgba(100, 255, 218, 0.5);
+    }
+
+    .answer-correct {
+      background: rgba(22, 163, 74, 0.18) !important;
+      box-shadow: 0 0 0 1px rgba(22, 163, 74, 0.9) !important;
+    }
+
+    .answer-wrong {
+      background: rgba(218, 23, 23, 0.18) !important;
+      box-shadow: 0 0 0 1px rgba(224, 31, 31, 0.9) !important;
+    }
+
+    .btn-icon { margin-right: 4px; }
+
+    #feedback {
+      margin-top: 10px;
+      min-height: 60px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    #feedback.neutral { background: transparent; border: none; }
+    #feedback.good    { background: rgba(22, 163, 74, 0.18);   border: 1px solid rgba(34, 197, 94, 0.7); }
+    #feedback.bad     { background: rgba(220, 38, 38, 0.18);   border: 1px solid rgba(248, 113, 113, 0.8); }
+    #feedback.okinfo  { background: rgba(100, 255, 218, 0.07); border: 1px solid rgba(100, 255, 218, 0.35); }
+
+    #feedback-main { flex: 1; }
+    #feedback-title { font-weight: 600; margin-bottom: 2px; }
+    #feedback-detail { font-size: 0.86rem; color: var(--ink); }
+
+    #bottom-buttons {
+      margin-top: 10px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    #choicePopup {
+      position: fixed;
+      z-index: 1000;
+      background: var(--panel);
+      border-radius: 10px;
+      border: 1px solid #1f2a4a;
+      box-shadow: 0 0 0 2px #0c132a, 0 12px 30px rgba(0,0,0,.6);
+      padding: 8px 10px;
+      font-size: 0.85rem;
+      max-width: 320px;
+      width: min(320px, calc(100vw - 16px));
+    }
+
+    #choicePopup-header { font-weight: 700; margin-bottom: 6px; color: var(--accent); font-size: 0.82rem; }
+
+    #choicePopup-buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    #choicePopup-buttons button {
+      width: 100%;
+      text-align: left;
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.82rem;
+      background: rgba(255,255,255,0.04);
+      color: var(--ink);
+      border: 1px solid #1f2a4a;
+      font-weight: 600;
+    }
+
+    #choicePopup-buttons button:hover {
+      background: rgba(100, 255, 218, 0.1);
+      border-color: rgba(100, 255, 218, 0.5);
+      color: var(--accent);
+      transform: none;
+      box-shadow: none;
+    }
+
+    #choicePopup-buttons button span { margin-right: 8px; }
+
+    #choicePopup-close {
+      position: absolute;
+      top: 4px;
+      right: 6px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      color: var(--muted);
+    }
+
+    #finalScreen {
+      margin-top: 18px;
+      padding-top: 12px;
+      border-top: 1px solid #1f2a4a;
+      font-size: 0.9rem;
+    }
+
+    #finalSummary ul { margin-top: 6px; padding-left: 18px; }
+    #finalSummary li { margin-bottom: 4px; }
+
+    #topControls {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      display: flex;
+      gap: 8px;
+      z-index: 1100;
+    }
+
+    .top-btn {
+      background: var(--panel);
+      border: 2px solid #1f2a4a;
+      border-radius: 10px;
+      color: var(--ink);
+      cursor: pointer;
+      font-size: 18px;
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: border-color .15s, background .15s;
+    }
+    .top-btn:hover { border-color: var(--accent); background: #1b2447; transform: none; box-shadow: none; }
+
+    /* Slide animation */
+    .slide-wrap { position: relative; overflow: hidden; }
+    .slide-enter { animation: slideIn 220ms ease-out; }
+    @keyframes slideIn {
+      from { transform: translateX(20px); opacity: 0.2; }
+      to   { transform: translateX(0);    opacity: 1; }
+    }
+
+    /* ── Progress bar ── */
+    #progress-wrap {
+      width: 100%;
+      height: 8px;
+      background: #0c132a;
+      border-radius: 4px;
+      overflow: hidden;
+      margin: 10px 0 4px;
+    }
+    #progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      border-radius: 4px;
+      transition: width .4s ease;
+      width: 0%;
+    }
+
+    /* ── Consequence overlay ── */
+    #consequence-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 300;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0,0,0,.72);
+    }
+    #consequence-overlay.visible { display: flex; }
+    .consequence-card {
+      max-width: 460px;
+      width: 90%;
+      background: linear-gradient(180deg, var(--panel), var(--panel-2));
+      border: 3px solid #1f2a4a;
+      border-radius: 18px;
+      padding: 28px 28px 22px;
+      text-align: center;
+      animation: csqIn .18s ease-out;
+    }
+    @keyframes csqIn { from { transform: scale(.92); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    .consequence-card.ok  { border-color: var(--ok);    box-shadow: 0 0 40px rgba(124,252,0,.3); }
+    .consequence-card.bad { border-color: var(--danger); box-shadow: 0 0 40px rgba(255,107,107,.3); }
+    .consequence-icon  { font-size: 40px; margin-bottom: 12px; }
+    .consequence-title { font-family: 'Press Start 2P', system-ui; font-size: 11px; margin-bottom: 8px; }
+    .consequence-card.ok  .consequence-title { color: var(--ok); }
+    .consequence-card.bad .consequence-title { color: var(--danger); }
+    .consequence-text  { font-size: 14px; color: var(--ink); line-height: 1.6; }
+    .csq-delta { font-family: 'Press Start 2P', system-ui; font-size: 13px; margin-top: 10px; }
+    .lesson-card {
+      background: rgba(100,255,218,.06);
+      border: 2px solid rgba(100,255,218,.4);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-top: 14px;
+      text-align: left;
+      font-size: 13px;
+      color: var(--ink);
+      line-height: 1.6;
+    }
+    .lesson-card strong { color: var(--accent); }
+
+    /* ── Finale ── */
+    #finalScreen {
+      margin-top: 18px;
+      padding: 28px 24px;
+      background: linear-gradient(180deg, var(--panel), var(--panel-2));
+      border: 4px solid #1f2a4a;
+      border-radius: 18px;
+      box-shadow: 0 0 0 3px #0c132a, 0 10px 24px rgba(0,0,0,.45);
+      font-size: 0.9rem;
+    }
+    .finale-rank {
+      font-family: 'Press Start 2P', system-ui;
+      font-size: clamp(13px, 3vw, 20px);
+      text-align: center;
+      margin: 16px 0 6px;
+      line-height: 1.4;
+    }
+    .finale-rank.expert { animation: glow 1.5s ease-in-out infinite alternate; }
+    @keyframes glow {
+      from { text-shadow: 0 0 8px var(--accent); }
+      to   { text-shadow: 0 0 28px var(--accent), 0 0 55px var(--accent-2); }
+    }
+    .finale-score-block { text-align: center; font-size: 13px; color: var(--muted); margin-bottom: 20px; }
+    .finale-score-block strong { color: var(--ink); font-size: 26px; display: block; }
+    .finale-section {
+      background: rgba(255,255,255,.03);
+      border: 1px solid #1f2a4a;
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+    }
+    .finale-section.tips {
+      background: rgba(100,255,218,.04);
+      border-color: rgba(100,255,218,.2);
+    }
+    .finale-section h3 { font-family: 'Press Start 2P', system-ui; font-size: 9px; color: var(--muted); margin: 0 0 10px; text-transform: uppercase; letter-spacing: .1em; }
+    .finale-section ul { margin: 0; padding-left: 18px; }
+    .finale-section li { margin-bottom: 6px; color: #d7e3ff; line-height: 1.5; }
+    .finale-restart-btn {
+      display: block;
+      width: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      color: #0a1733;
+      font-weight: 700;
+      font-family: 'Press Start 2P', system-ui;
+      font-size: 11px;
+      border: none;
+      border-radius: 12px;
+      padding: 14px;
+      cursor: pointer;
+      transition: transform .1s, box-shadow .1s;
+      letter-spacing: .05em;
+    }
+    .finale-restart-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(100,255,218,.3); }
+
+    @media (max-width: 780px) {
+      .container { border-radius: 12px; }
+      #topControls { top: 10px; right: 10px; }
+    }
+
+    .btn-conclude {
+      display: block; width: 100%; background: transparent; color: var(--accent);
+      font-weight: 700; font-family: 'Press Start 2P', system-ui; font-size: 11px;
+      border: 2px solid var(--accent); border-radius: 12px; padding: 14px;
+      cursor: pointer; transition: transform .1s, box-shadow .1s, background .15s;
+      letter-spacing: .05em; text-decoration: none; text-align: center; margin-top: 12px;
+    }
+    .btn-conclude:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(100,255,218,.3); background: rgba(100,255,218,.08); }
+
+    .btn-new-tab-hint{text-align:right; font-size:11px; color:var(--muted); margin:6px 0 0; opacity:.8;}
+  </style>
+</head>
+
+<body>
+  <!-- Controles globais -->
+  <div id="topControls">
+    <button id="soundToggle" class="top-btn" aria-label="Alternar som">🔊</button>
+  </div>
+
+  <header class="game-header">
+    <span class="badge">🎮 Jogo · Identificar Phishing</span>
+  </header>
+
+  <div class="container">
+    <h1>Identificar Phishing</h1>
+
+    <!-- Tela inicial -->
+    <div id="intro">
+      <p>Você verá exemplos curtos (e-mail, SMS, ligação, mensagem corporativa, etc.).</p>
+      <p><strong>Seu objetivo:</strong> identificar o <strong>tipo de phishing</strong> apresentado:</p>
+      <ul>
+        <li><strong>📧 Email Phishing</strong> - golpe “genérico” por e-mail (não direcionado).</li>
+        <li><strong>🎯 Spear Phishing</strong> - e-mail/mensagem direcionada (usa contexto pessoal/profissional).</li>
+        <li><strong>🐋 Whaling</strong> - spear phishing mirando pessoas de alto cargo (diretoria, CFO, CEO).</li>
+        <li><strong>📱 Smishing</strong> - golpe por SMS/WhatsApp.</li>
+        <li><strong>📞 Vishing</strong> - golpe por ligação/voz (call center falso, urgência, “confirme o código”).</li>
+        <li><strong>⚪ Neutro</strong> - mensagem sem sinais de phishing (exemplo legítimo/normal).</li>
+      </ul>
+      <p>Você pode clicar em trechos 🔍 para ver dicas rápidas e, no fim, escolher a classificação do cenário.</p>
+      <p>Use 🔊/🔇 no canto superior direito para ativar ou desativar o som.</p>
+      <button id="startBtn"><span class="btn-icon">▶</span>Começar</button>
+    </div>
+
+    <!-- Tela de jogo -->
+    <div id="game" class="hidden">
+      <div id="status-row">
+        <div id="status-bar">
+          <span class="label">Cenário:</span>
+          <span class="value" id="qIndex">1</span>
+          <span class="label">de</span>
+          <span class="value" id="qTotal">10</span>
+
+          <span class="label">Dicas:</span>
+          <span class="value" id="hintCount">0</span>/<span class="value" id="hintTotal">0</span>
+
+          <span class="label">Pontuação:</span>
+          <span class="value" id="score">0</span>
+        </div>
+
+        <button id="hintBtn" class="btn-secondary">
+          <span class="btn-icon">💡</span>Dica
+        </button>
+      </div>
+
+      <div id="progress-wrap"><div id="progress-bar"></div></div>
+      <div id="msgArea" class="slide-wrap"></div>
+
+      <div id="feedback" class="neutral">
+        <div id="feedback-main">
+          <div id="feedback-title">Dica inicial:</div>
+          <div id="feedback-detail">
+            Clique nos trechos marcados com 🔍 para entender sinais e contexto. Depois, clique em
+            <strong>Responder este cenário</strong> para escolher o tipo de phishing.
+          </div>
+        </div>
+      </div>
+
+      <div id="bottom-buttons">
+        <button id="answerBtn">
+          <span class="btn-icon">🧩</span>Responder este cenário
+        </button>
+        <button id="nextBtn" class="btn-secondary">
+          <span class="btn-icon">➡️</span>Próximo
+        </button>
+      </div>
+    </div>
+
+    <!-- Tela final -->
+    <div id="finalScreen" class="hidden">
+      <h2 style="font-family:'Press Start 2P',system-ui;font-size:13px;text-align:center;color:var(--accent);margin:0 0 4px">🏁 FIM DO TREINAMENTO</h2>
+      <div id="finale-rank-el" class="finale-rank"></div>
+      <div class="finale-score-block">Pontuação final: <strong id="finale-score-num">0</strong></div>
+      <div id="finalSummary"></div>
+      <button id="playAgainBtn" class="finale-restart-btn">↺ Jogar Novamente</button>
+      <button class="btn-conclude" onclick="window.top.location.href='https://sophia.ct.utfpr.edu.br/mod/lesson/view.php?id=2069'">Concluir Jogo ▶</button>
+      <p class="btn-new-tab-hint">↙ Abre na guia atual</p>
+    </div>
+  </div>
+
+  <!-- Consequence overlay -->
+  <div id="consequence-overlay">
+    <div class="consequence-card" id="consequence-card">
+      <div class="consequence-icon" id="csq-icon"></div>
+      <div class="consequence-title" id="csq-title"></div>
+      <div class="consequence-text" id="csq-text"></div>
+      <div class="csq-delta" id="csq-delta"></div>
+      <div class="lesson-card" id="csq-lesson" style="display:none"></div>
+    </div>
+  </div>
+
+  <!-- Popup de escolha -->
+  <div id="choicePopup" class="hidden">
+    <div id="choicePopup-close">✕</div>
+    <div id="choicePopup-header">Como você classifica este cenário?</div>
+    <div id="choicePopup-buttons">
+      <button data-choice="email"><span>📧</span>Email Phishing</button>
+      <button data-choice="spear"><span>🎯</span>Spear Phishing</button>
+      <button data-choice="whaling"><span>🐋</span>Whaling</button>
+      <button data-choice="smishing"><span>📱</span>Smishing</button>
+      <button data-choice="vishing"><span>📞</span>Vishing</button>
+      <button data-choice="neutral"><span>⚪</span>Neutro</button>
+    </div>
+  </div>
+
+  <script>
+    // ==========================
+    // Mini game: Tipos de Phishing
+    // ==========================
+
+    // Cenários: truth = email | spear | whaling | smishing | vishing | neutral
+    // Dicas: trechos com class="clickable" e data-reason
+    const scenarios = [
+      {
+        id: 1,
+        channel: "E-mail",
+        badge: "📧",
+        title: "Atualize sua senha agora",
+        truth: "email",
+        html: `
+          <div class="msg-card">
+            <div class="msg-top">
+              <div class="msg-context">
+                <span class="chip">📧 Canal: <strong>E-mail</strong></span>
+              </div>
+            </div>
+
+            <div class="msg-header">
+              <div class="msg-header-row">
+                <span class="msg-header-label">De:</span>
+                <span class="clickable" data-reason="Domínio genérico e não relacionado ao serviço alegado é um sinal comum em e-mails de phishing.">seguranca@conta-suporte-verificacao.net</span>
+              </div>
+              <div class="msg-header-row">
+                <span class="msg-header-label">Assunto:</span>
+                <span class="clickable" data-reason="Títulos urgentes e ameaçadores forçam reação rápida e reduzem pensamento crítico.">[AÇÃO IMEDIATA] Sua conta será bloqueada</span>
+              </div>
+            </div>
+
+            <div class="msg-body">
+              Olá,
+
+              Detectamos atividade incomum. Para manter o acesso, você deve <span class="clickable" data-reason="Prazos curtos e linguagem de pressão são típicos de engenharia social."><strong>atualizar a senha em 30 minutos</strong></span>.
+
+              Clique aqui: <span class="clickable" data-reason="Links com aparência aleatória e sem domínio oficial são suspeitos.">https://verifica-conta-login.security-check.app</span>
+
+              Atenciosamente,
+              Central de Segurança
+            </div>
+          </div>
+        `
+      },
+
+      {
+        id: 2,
+        channel: "E-mail",
+        badge: "🎯",
+        title: "Pedido relacionado ao seu projeto",
+        truth: "spear",
+        html: `
+          <div class="msg-card">
+            <div class="msg-top">
+              <div class="msg-context">
+                <span class="chip">📧 Canal: <strong>E-mail</strong></span>
+              </div>
+            </div>
+
+            <div class="msg-header">
+              <div class="msg-header-row">
+                <span class="msg-header-label">De:</span>
+                <span class="clickable" data-reason="O nome pode parecer legítimo, mas o endereço pode ter domínio estranho, observe sempre o e-mail real.">“Coordenação de Curso” &lt;coordenacao@utfpr-projetos.com&gt;</span>
+              </div>
+              <div class="msg-header-row">
+                <span class="msg-header-label">Assunto:</span>
+                <span class="clickable" data-reason="Usar um tema específico seu ('seu projeto', 'seu relatório'), para aumentar credibilidade, é típico de uma categoria específica de phishing.">Revisão do seu relatório, ajuste final hoje</span>
+              </div>
+            </div>
+
+            <div class="msg-body">
+              Olá, <strong>Arthur</strong>,
+
+              Vi sua última entrega do <span class="clickable" data-reason="Citar detalhes do seu contexto aumenta a chance de você confiar, esse é o “gancho” desse tipo de phishing."><strong>projeto</strong></span> e precisamos que você valide rapidamente o documento.
+
+              Abra o arquivo e confirme com seu login institucional:
+              <span class="clickable" data-reason="Anexos/links pedindo login fora do fluxo normal do serviço são um ponto de atenção.">https://docs-validacao-utfpr.com/arquivo</span>
+
+              Obrigado,
+              Secretaria Acadêmica
+            </div>
+          </div>
+        `
+      },
+
+      {
+        id: 3,
+        channel: "E-mail",
+        badge: "🐋",
+        title: "Pagamento urgente para diretoria",
+        truth: "whaling",
+        html: `
+          <div class="msg-card">
+            <div class="msg-top">
+              <div class="msg-context">
+                <span class="chip">📧 Canal: <strong>E-mail</strong></span>
+              </div>
+            </div>
+
+            <div class="msg-header">
+              <div class="msg-header-row">
+                <span class="msg-header-label">De:</span>
+                <span class="clickable" data-reason="Imitação de executivo (CEO/CFO/diretoria) é padrão nesse tipo de phishing; não confie só no nome exibido.">“CEO - Diretoria” &lt;ceo@empresa-financeiro.com&gt;</span>
+              </div>
+              <div class="msg-header-row">
+                <span class="msg-header-label">Assunto:</span>
+                <span class="clickable" data-reason="Pedido urgente e sigiloso de pagamento/transferência é um sinal clássico de golpe corporativo.">Preciso de um pagamento hoje (confidencial)</span>
+              </div>
+            </div>
+
+            <div class="msg-body">
+              Olá,
+
+              Estou em reunião e preciso que você faça uma <span class="clickable" data-reason="Transferência “fora do processo” e “urgente” é um grande alerta."><strong>transferência imediata</strong></span> para concluir um acordo.
+
+              Valor: <strong>R$ 48.900,00</strong>
+              Chave PIX: <span class="clickable" data-reason="Dados financeiros inseridos com pressão e sigilo = risco alto.">financeiro@pagamentos-externos.com</span>
+
+              Não envolva outras pessoas, é sensível.
+              - Diretoria
+            </div>
+          </div>
+        `
+      },
+
+      {
+        id: 4,
+        channel: "SMS/WhatsApp",
+        badge: "📱",
+        title: "Entrega retida - clique para liberar",
+        truth: "smishing",
+        html: `
+          <div class="msg-card">
+            <div class="msg-top">
+              <div class="msg-context">
+                <span class="chip">📱 Canal: <strong>SMS/WhatsApp</strong></span>
+              </div>
+            </div>
+
+            <div class="msg-body">
+              <strong>[Transportadora]</strong> Sua encomenda está <span class="clickable" data-reason="Mensagens curtas e alarmistas em SMS são típicas desse tipo de phishing."><strong>retida</strong></span> por taxa pendente.
+              Pague para liberar: <span class="clickable" data-reason="Links encurtados/estranhos em mensagens SMS/WhatsApp são um sinal comum de golpe.">bit.ly/liberar-entrega-24h</span>
+
+              Responda “OK” para receber instruções.
+            </div>
+          </div>
+        `
+      },
+
+      {
+        id: 5,
+        channel: "Ligação",
+        badge: "📞",
+        title: "Central do banco pedindo código",
+        truth: "vishing",
+        html: `
+          <div class="msg-card">
+            <div class="msg-top">
+              <div class="msg-context">
+                <span class="chip">📞 Canal: <strong>Ligação</strong></span>
+              </div>
+            </div>
+
+            <div class="msg-body">
+              Você recebe uma ligação:
+
+              “Olá, aqui é da <strong>central de segurança</strong>. Identificamos uma compra suspeita.
+              Para cancelar, preciso que você <span class="clickable" data-reason="Golpistas pedem códigos de SMS/2FA para tomar a conta. Um banco real não pede isso por telefone."><strong>confirme o código</strong></span> que acabou de chegar por SMS.
+
+              Fique tranquilo, é só para validação.”
+            </div>
+          </div>
+        `
+      },
+
+      {
+        id: 6,
+        channel: "Mensagem",
+        badge: "⚪",
+        title: "Confirmação de agendamento legítima",
+        truth: "neutral",
+        html: `
+          <div class="msg-card">
+            <div class="msg-top">
+              <div class="msg-context">
+                <span class="chip">📧 Canal: <strong>Email</strong></span>
+              </div>
+            </div>
+
+            <div class="msg-body">
+              Olá! Seu agendamento foi confirmado para <strong>terça-feira, 14h30</strong>.
+              Em caso de dúvida, consulte diretamente pelo aplicativo oficial.
+
+              <span class="clickable" data-reason="Mensagem sem urgência, sem link suspeito, e sem pedido de dados.">Não compartilhamos códigos nem solicitamos senhas por mensagens.</span>
+            </div>
+          </div>
+        `
+      },
+
+      {
+        id: 7,
+        channel: "E-mail",
+        badge: "🎯",
+        title: "Convite para evento interno",
+        truth: "spear",
+        html: `
+          <div class="msg-card">
+            <div class="msg-top">
+              <div class="msg-context">
+                <span class="chip">📧 Canal: <strong>E-mail</strong></span>
+              </div>
+            </div>
+
+            <div class="msg-header">
+              <div class="msg-header-row">
+                <span class="msg-header-label">De:</span>
+                <span class="clickable" data-reason="Pode parecer um remetente interno, mas domínio com variação sutil é suspeito em ataques direcionados.">eventos@empresa-interna.co</span>
+              </div>
+              <div class="msg-header-row">
+                <span class="msg-header-label">Assunto:</span>
+                <span class="clickable" data-reason="Evento interno + nome do setor/cargo aumenta confiança e é típico de uma categoria específica de phishing.">Convite: reunião do time de Data (presença obrigatória)</span>
+              </div>
+            </div>
+
+            <div class="msg-body">
+              Olá,
+
+              Como você está no time de <strong>Data</strong>, precisamos confirmar sua presença.
+              Abra o link a seguir e entre com seu e-mail corporativo para registrar:
+
+              <span class="clickable" data-reason="Registro de presença exigindo login fora do fluxo normal é um ponto de atenção.">https://intranet-eventos-confirmacao.co/registro</span>
+            </div>
+          </div>
+        `
+      },
+
+      {
+        id: 8,
+        channel: "E-mail",
+        badge: "📧",
+        title: "Promoção genérica com link",
+        truth: "email",
+        html: `
+          <div class="msg-card">
+            <div class="msg-top">
+              <div class="msg-context">
+                <span class="chip">📧 Canal: <strong>E-mail</strong></span>
+              </div>
+            </div>
+
+            <div class="msg-body">
+              Parabéns! Você foi selecionado para um benefício exclusivo.
+
+              <span class="clickable" data-reason="Ganhos “gratuitos” e seleção aleatória são muito usados em golpes."><strong>Resgate agora</strong></span> preenchendo seus dados:
+              <span class="clickable" data-reason="Link não oficial + coleta de dados = risco.">https://premio-bonus-verificacao.info/resgatar</span>
+
+              Oferta expira hoje.
+            </div>
+          </div>
+        `
+      },
+
+      {
+        id: 9,
+        channel: "SMS/WhatsApp",
+        badge: "📱",
+        title: "Fatura atrasada (link de boleto)",
+        truth: "smishing",
+        html: `
+          <div class="msg-card">
+            <div class="msg-top">
+              <div class="msg-context">
+                <span class="chip">📱 Canal: <strong>WhatsApp/SMS</strong></span>
+              </div>
+            </div>
+
+            <div class="msg-body">
+              [Aviso] Sua fatura está em atraso.
+              Gere o boleto aqui: <span class="clickable" data-reason="Links em mensagem para “gerar boleto” devem ser tratados com muita cautela, use sempre app/site oficial.">http://boleto-2via.agora-pagar.site</span>
+
+              Evite multa.
+            </div>
+          </div>
+        `
+      },
+
+      {
+        id: 10,
+        channel: "Ligação",
+        badge: "📞",
+        title: "Suporte técnico pedindo acesso remoto",
+        truth: "vishing",
+        html: `
+          <div class="msg-card">
+            <div class="msg-top">
+              <div class="msg-context">
+                <span class="chip">📞 Canal: <strong>Ligaçāo</strong></span>
+              </div>
+            </div>
+
+            <div class="msg-body">
+              Você recebe uma ligação:
+
+              “Sou do suporte. Identificamos um problema no seu computador.
+              Para resolver, instale este aplicativo e me passe o código de acesso:
+
+              <span class="clickable" data-reason="Acesso remoto solicitado por telefone, sem chamado aberto e sem validação, é um forte sinal de golpe.">AnyDesk/TeamViewer + código de sessão</span>
+
+              É urgente para evitar bloqueio.”
+            </div>
+          </div>
+        `
+      }
+    ];
+
+    // ==========================
+    // Elementos da UI
+    // ==========================
+    const startBtn = document.getElementById("startBtn");
+    const intro = document.getElementById("intro");
+    const game = document.getElementById("game");
+    const finalScreen = document.getElementById("finalScreen");
+    const finalSummary = document.getElementById("finalSummary");
+    const playAgainBtn = document.getElementById("playAgainBtn");
+
+    const msgArea = document.getElementById("msgArea");
+
+    const qIndexSpan = document.getElementById("qIndex");
+    const qTotalSpan = document.getElementById("qTotal");
+    const hintCountSpan = document.getElementById("hintCount");
+    const hintTotalSpan = document.getElementById("hintTotal");
+    const scoreSpan = document.getElementById("score");
+
+    const feedback = document.getElementById("feedback");
+    const feedbackTitle = document.getElementById("feedback-title");
+    const feedbackDetail = document.getElementById("feedback-detail");
+
+    const hintBtn = document.getElementById("hintBtn");
+    const answerBtn = document.getElementById("answerBtn");
+    const nextBtn = document.getElementById("nextBtn");
+
+    const choicePopup = document.getElementById("choicePopup");
+    const choiceButtons = choicePopup.querySelectorAll("#choicePopup-buttons button");
+    const choiceClose = document.getElementById("choicePopup-close");
+
+    const soundToggleBtn = document.getElementById("soundToggle");
+    const bodyEl = document.body;
+
+    qTotalSpan.textContent = scenarios.length.toString();
+
+    // ==========================
+    // Estado do jogo
+    // ==========================
+    let order = [];
+    let pos = 0;
+
+    let totalScore = 0;
+    let answered = 0;
+
+    let soundOn = true;
+
+    let hintsSeenInScenario = 0;
+    let hintsTotalInScenario = 0;
+
+    let answeredThisScenario = false;
+
+    // Métricas
+    const confusion = {
+      email:    { email: 0, spear: 0, whaling: 0, smishing: 0, vishing: 0, neutral: 0 },
+      spear:    { email: 0, spear: 0, whaling: 0, smishing: 0, vishing: 0, neutral: 0 },
+      whaling:  { email: 0, spear: 0, whaling: 0, smishing: 0, vishing: 0, neutral: 0 },
+      smishing: { email: 0, spear: 0, whaling: 0, smishing: 0, vishing: 0, neutral: 0 },
+      vishing:  { email: 0, spear: 0, whaling: 0, smishing: 0, vishing: 0, neutral: 0 },
+      neutral:  { email: 0, spear: 0, whaling: 0, smishing: 0, vishing: 0, neutral: 0 },
+    };
+
+    function resetConfusion() {
+      for (const t in confusion) {
+        for (const c in confusion[t]) confusion[t][c] = 0;
+      }
+    }
+
+    // ==========================
+    // Sons (WebAudio)
+    // ==========================
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let audioCtx = null;
+    function getAudioCtx() { if (!audioCtx) audioCtx = new AudioCtx(); return audioCtx; }
+
+    function playBeep(freq, dur, vol) {
+      if (!soundOn) return;
+      try {
+        const ctx = getAudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.frequency.value = freq; osc.type = 'sine';
+        gain.gain.setValueAtTime(vol || 0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + (dur || 0.1));
+        osc.start(ctx.currentTime); osc.stop(ctx.currentTime + (dur || 0.1));
+      } catch(e) {}
+    }
+
+    function playSound(name) {
+      if (name === 'success') { playBeep(660,.12,.08); setTimeout(()=>playBeep(880,.1,.07),120); }
+      else if (name === 'fail')    { playBeep(220,.18,.08); setTimeout(()=>playBeep(160,.18,.07),160); }
+      else if (name === 'tap')     { playBeep(440+Math.random()*60,.06,.05); }
+      else if (name === 'next')    { playBeep(520,.08,.07); }
+    }
+
+    // ==========================
+    // Utilidades
+    // ==========================
+    function shuffle(array) {
+      for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+      }
+    }
+
+    function setFeedback(type, title, detailHTML) {
+      feedback.classList.remove("good", "bad", "neutral", "okinfo");
+      feedback.classList.add(type);
+      feedbackTitle.textContent = title;
+      if (detailHTML){
+        feedbackDetail.innerHTML = detailHTML;
+      }
+    }
+
+    function applySoundState(on) {
+      soundOn = !!on;
+      soundToggleBtn.textContent = soundOn ? "🔊" : "🔇";
+      try { localStorage.setItem("phishTypesSound", soundOn ? "on" : "off"); } catch (e) {}
+    }
+
+    (function initSound() {
+      let savedSound = null;
+      try { savedSound = localStorage.getItem("phishTypesSound"); } catch (e) {}
+      applySoundState(savedSound !== "off");
+    })();
+
+    function updateStatus() {
+      qIndexSpan.textContent = (pos + 1).toString();
+      scoreSpan.textContent = totalScore.toString();
+      hintCountSpan.textContent = hintsSeenInScenario.toString();
+      hintTotalSpan.textContent = hintsTotalInScenario.toString();
+      const pct = scenarios.length > 0 ? Math.round(((pos + (answeredThisScenario ? 1 : 0)) / scenarios.length) * 100) : 0;
+      document.getElementById('progress-bar').style.width = pct + '%';
+    }
+
+    // ==========================
+    // Consequence overlay
+    // ==========================
+    function showConsequenceOverlay(isOk, icon, title, text, delta, lesson, callback) {
+      const overlay = document.getElementById('consequence-overlay');
+      const card    = document.getElementById('consequence-card');
+      document.getElementById('csq-icon').textContent  = icon;
+      document.getElementById('csq-title').textContent = title;
+      document.getElementById('csq-text').textContent  = text;
+      const deltaEl = document.getElementById('csq-delta');
+      if (delta) {
+        deltaEl.textContent = (delta > 0 ? '+' : '') + delta + ' ponto' + (Math.abs(delta) !== 1 ? 's' : '');
+        deltaEl.style.color = delta > 0 ? 'var(--ok)' : 'var(--danger)';
+      } else { deltaEl.textContent = ''; }
+      const lessonEl = document.getElementById('csq-lesson');
+      if (lesson) { lessonEl.innerHTML = lesson; lessonEl.style.display = 'block'; }
+      else { lessonEl.style.display = 'none'; }
+      card.className = 'consequence-card ' + (isOk ? 'ok' : 'bad');
+      overlay.classList.add('visible');
+      const dismiss = () => {
+        overlay.classList.remove('visible');
+        overlay.removeEventListener('click', dismiss);
+        if (callback) callback();
+      };
+      setTimeout(() => { overlay.addEventListener('click', dismiss); }, 700);
+      setTimeout(dismiss, 4200);
+    }
+
+    function labelOf(type) {
+      const map = {
+        email: "📧 Email Phishing",
+        spear: "🎯 Spear Phishing",
+        whaling: "🐋 Whaling",
+        smishing: "📱 Smishing",
+        vishing: "📞 Vishing",
+        neutral: "⚪ Neutro"
+      };
+      return map[type] || type;
+    }
+
+    function scoring(truth, choice) {
+      // Pontuação simples:
+      // - Acerto: +4 (whaling +5)
+      // - Erro: -2 (se confundir whaling com spear ou spear com whaling: -1)
+      // - Neutro marcado como phishing: -2
+      // - Phishing marcado como neutro: -3 (pior)
+      if (choice === truth) return (truth === "whaling" ? 5 : 4);
+
+      if (truth === "whaling" && choice === "spear") return -1;
+      if (truth === "spear" && choice === "whaling") return -1;
+
+      if (truth === "neutral" && choice !== "neutral") return -2;
+      if (truth !== "neutral" && choice === "neutral") return -3;
+
+      return -2;
+    }
+
+    // ==========================
+    // Popup de escolha
+    // ==========================
+    function openChoicePopup(anchorEl) {
+      const rect = anchorEl.getBoundingClientRect();
+      const popupWidth = 320;
+      let top = rect.bottom + 6;
+      let left = rect.left;
+
+      if (left + popupWidth > window.innerWidth - 8) left = window.innerWidth - popupWidth - 8;
+      if (top + 250 > window.innerHeight) {
+        top = rect.top - 260;
+        if (top < 8) top = 8;
+      }
+      choicePopup.style.top = `${top}px`;
+      choicePopup.style.left = `${left}px`;
+      choicePopup.classList.remove("hidden");
+    }
+
+    function closeChoicePopup() {
+      choicePopup.classList.add("hidden");
+    }
+
+    // ==========================
+    // Carregar cenário
+    // ==========================
+    function loadScenario(p) {
+      const idx = order[p];
+      const s = scenarios[idx];
+
+      msgArea.classList.remove("slide-enter");
+      msgArea.innerHTML = s.html;
+      // animação
+      requestAnimationFrame(() => msgArea.classList.add("slide-enter"));
+
+      pos = p;
+      answeredThisScenario = false;
+
+      // configura dicas (clickables)
+      const clickables = msgArea.querySelectorAll(".clickable");
+      hintsTotalInScenario = clickables.length;
+      hintsSeenInScenario = 0;
+
+      clickables.forEach((el) => {
+        el.dataset.seen = "false";
+        el.classList.remove("answer-correct", "answer-wrong");
+
+        el.addEventListener("click", (ev) => {
+          ev.preventDefault();
+          ev.stopPropagation();
+          playSound("tap");
+
+          if (el.dataset.seen === "false") {
+            el.dataset.seen = "true";
+            hintsSeenInScenario++;
+            updateStatus();
+          }
+
+          const reason = el.dataset.reason || "Observe o contexto e o canal da mensagem.";
+          setFeedback(
+            "okinfo",
+            "Dica do trecho 🔍:",
+            reason + "<br><br>Agora escolha o tipo do cenário em <strong>Responder este cenário</strong>."
+          );
+        });
+      });
+
+      updateStatus();
+
+      setFeedback(
+        "neutral",
+        "Analise a situação.",
+        "Clique nos trechos 🔍 para entender sinais/contexto. Depois, responda o tipo de phishing do cenário."
+      );
+    }
+
+    // ==========================
+    // Responder cenário
+    // ==========================
+    function handleAnswer() {
+      if (answeredThisScenario) {
+        setFeedback("okinfo", "Você já respondeu", "Clique em <strong>Próximo</strong> para avançar.");
+        return;
+      }
+      playSound("tap");
+      openChoicePopup(answerBtn);
+    }
+
+    function applyChoice(choice) {
+      if (answeredThisScenario) return;
+
+      const idx = order[pos];
+      const s = scenarios[idx];
+      const truth = s.truth;
+
+      const delta = scoring(truth, choice);
+      totalScore += delta;
+      answered++;
+      answeredThisScenario = true;
+
+      if (confusion[truth] && confusion[truth][choice] !== undefined) {
+        confusion[truth][choice]++;
+      }
+
+      if (choice === truth) {
+        playSound("success");
+        setFeedback(
+          "good",
+          "Boa! ✅",
+          `Você marcou <strong>${labelOf(choice)}</strong>. O canal e o padrão de abordagem combinam com esta categoria.`
+        );
+        showConsequenceOverlay(
+          true, '✅', 'CORRETO!',
+          `Era ${labelOf(truth)}.`,
+          delta,
+          `<strong>Por quê?</strong> O canal e o padrão de abordagem deste cenário combinam com <strong>${labelOf(truth)}</strong>.`
+        );
+      } else {
+        playSound("fail");
+        const tip =
+          (truth === "neutral" && choice !== "neutral")
+            ? "Mensagens legítimas geralmente não pressionam, não pedem dados sensíveis e evitam links suspeitos."
+            : (truth !== "neutral" && choice === "neutral")
+              ? "Golpes costumam ter urgência, pedido de ação imediata, links/contatos fora do padrão ou solicitação de dados/códigos."
+              : "Compare o canal (e-mail vs SMS vs ligação) e o alvo (genérico vs direcionado vs alta liderança).";
+
+        setFeedback(
+          "bad",
+          "Quase… ❌",
+          `Era <strong>${labelOf(truth)}</strong>, você marcou <strong>${labelOf(choice)}</strong>. ${tip}`
+        );
+        showConsequenceOverlay(
+          false, '❌', 'QUASE...',
+          `Era ${labelOf(truth)}, você marcou ${labelOf(choice)}.`,
+          delta,
+          `<strong>Dica:</strong> ${tip}`
+        );
+      }
+
+      closeChoicePopup();
+      updateStatus();
+    }
+
+    function handleHint() {
+      const idx = order[pos];
+      const s = scenarios[idx];
+
+      const channelHint =
+        s.truth === "smishing" ? "O <strong>canal</strong> utilizado pode ajudar a identificar o tipo de Phishing." :
+        s.truth === "vishing" ? "O <strong>canal</strong> utilizado pode ajudar a identificar o tipo de Phishing." :
+        s.truth === "whaling" ? "O alvo parece ser <strong>alto cargo/financeiro</strong>, isso pode ajudar a identificar o tipo de Phishing." :
+        s.truth === "spear" ? "Há <strong>personalização e contexto específico</strong>, isso pode ajudar a identificar o tipo de Phishing." :
+        s.truth === "email" ? "É um e-mail <strong>genérico de massa</strong>, isso pode ajudar a identificar o tipo de Phishing." :
+        "O conteúdo sugere consultar <strong>fontes oficiais</strong>. Isso é comum em tentativas de Phishing?";
+
+      setFeedback(
+        "okinfo",
+        "Dica do cenário:",
+        channelHint
+      );
+    }
+
+    function handleNext() {
+      playSound("next");
+
+      if (!answeredThisScenario) {
+        setFeedback(
+          "bad",
+          "Responda antes de avançar.",
+          "Clique em <strong>Responder este cenário</strong> para escolher o tipo antes de ir ao próximo."
+        );
+        return;
+      }
+
+      if (pos < scenarios.length - 1) {
+        loadScenario(pos + 1);
+      } else {
+        showFinalSummary();
+      }
+    }
+
+    // ==========================
+    // Ranking
+    // ==========================
+    function getRank(score) {
+      const max = scenarios.length * 5;
+      if (score >= max * 0.90) return { icon:'🏆', label:'ANTI-PHISHING EXPERT', color:'var(--accent)', cls:'expert' };
+      if (score >= max * 0.70) return { icon:'⚡', label:'Especialista',          color:'var(--accent)', cls:'' };
+      if (score >= max * 0.50) return { icon:'🔒', label:'Defensor',              color:'var(--ink)',    cls:'' };
+      if (score >= max * 0.30) return { icon:'🛡',  label:'Aprendiz',              color:'var(--warning)',cls:'' };
+      return                          { icon:'🎯', label:'Alvo Fácil',            color:'var(--danger)', cls:'' };
+    }
+
+    // ==========================
+    // Resumo final
+    // ==========================
+    function showFinalSummary() {
+      const total = scenarios.length;
+      const correct =
+        confusion.email.email +
+        confusion.spear.spear +
+        confusion.whaling.whaling +
+        confusion.smishing.smishing +
+        confusion.vishing.vishing +
+        confusion.neutral.neutral;
+
+      const accuracy = total > 0 ? (correct / total) * 100 : 0;
+
+      const missPhishingAsNeutral =
+        confusion.email.neutral + confusion.spear.neutral +
+        confusion.whaling.neutral + confusion.smishing.neutral + confusion.vishing.neutral;
+
+      const falseAlarmNeutralAsPhishing =
+        confusion.neutral.email + confusion.neutral.spear +
+        confusion.neutral.whaling + confusion.neutral.smishing + confusion.neutral.vishing;
+
+      const mixSpearWhaling = confusion.spear.whaling + confusion.whaling.spear;
+
+      const tips = [];
+      if (missPhishingAsNeutral > 0) {
+        tips.push(`Você marcou <strong>${missPhishingAsNeutral}</strong> golpe(s) como <strong>Neutro</strong>. Repare em urgência, pedidos de dados/códigos, links e quebras de processo.`);
+      } else {
+        tips.push("Você não deixou passar nenhum golpe marcando como Neutro. Ótimo!");
+      }
+      if (falseAlarmNeutralAsPhishing > 0) {
+        tips.push(`Você marcou <strong>${falseAlarmNeutralAsPhishing}</strong> mensagem(ns) neutra(s) como golpe. Confirme canal oficial e ausência de pressão/pedido de dados.`);
+      }
+      if (mixSpearWhaling > 0) {
+        tips.push(`Houve <strong>${mixSpearWhaling}</strong> confusão(ões) entre <strong>Spear</strong> e <strong>Whaling</strong>. Lembre: whaling mira <strong>alta liderança/financeiro</strong>.`);
+      }
+
+      // Rank
+      const rank = getRank(totalScore);
+      const rankEl = document.getElementById('finale-rank-el');
+      rankEl.textContent = rank.icon + ' ' + rank.label;
+      rankEl.style.color = rank.color;
+      rankEl.className = 'finale-rank ' + rank.cls;
+      document.getElementById('finale-score-num').textContent = totalScore;
+
+      const summaryHTML = `
+        <div class="finale-section">
+          <h3>Resultado</h3>
+          <ul>
+            <li>Cenários: <strong>${total}</strong></li>
+            <li>Acertos: <strong>${correct}</strong> / ${total}</li>
+            <li>Precisão: <strong>${accuracy.toFixed(1)}%</strong></li>
+          </ul>
+        </div>
+        <div class="finale-section tips">
+          <h3>Pontos de Atenção</h3>
+          <ul>${tips.map(t => `<li>${t}</li>`).join("")}</ul>
+        </div>
+        <div class="finale-section">
+          <h3>Mapa de Confusão</h3>
+          <ul>
+            <li>📧 Email - marcado como: ${Object.entries(confusion.email).filter(([,v])=>v>0).map(([k,v]) => `${labelOf(k)}: <strong>${v}</strong>`).join(" | ") || "-"}</li>
+            <li>🎯 Spear - marcado como: ${Object.entries(confusion.spear).filter(([,v])=>v>0).map(([k,v]) => `${labelOf(k)}: <strong>${v}</strong>`).join(" | ") || "-"}</li>
+            <li>🐋 Whaling - marcado como: ${Object.entries(confusion.whaling).filter(([,v])=>v>0).map(([k,v]) => `${labelOf(k)}: <strong>${v}</strong>`).join(" | ") || "-"}</li>
+            <li>📱 Smishing - marcado como: ${Object.entries(confusion.smishing).filter(([,v])=>v>0).map(([k,v]) => `${labelOf(k)}: <strong>${v}</strong>`).join(" | ") || "-"}</li>
+            <li>📞 Vishing - marcado como: ${Object.entries(confusion.vishing).filter(([,v])=>v>0).map(([k,v]) => `${labelOf(k)}: <strong>${v}</strong>`).join(" | ") || "-"}</li>
+            <li>⚪ Neutro - marcado como: ${Object.entries(confusion.neutral).filter(([,v])=>v>0).map(([k,v]) => `${labelOf(k)}: <strong>${v}</strong>`).join(" | ") || "-"}</li>
+          </ul>
+        </div>
+      `;
+
+      finalSummary.innerHTML = summaryHTML;
+
+      game.classList.add("hidden");
+      intro.classList.add("hidden");
+      finalScreen.classList.remove("hidden");
+      document.getElementById('progress-bar').style.width = '100%';
+
+      if (rank.cls === 'expert') {
+        setTimeout(()=>{ playBeep(660,.1); setTimeout(()=>playBeep(880,.1),150); setTimeout(()=>playBeep(1100,.15),300); }, 400);
+      }
+    }
+
+    // ==========================
+    // Inicialização
+    // ==========================
+    function initGame() {
+      order = scenarios.map((_, i) => i);
+      shuffle(order);
+
+      pos = 0;
+      totalScore = 0;
+      answered = 0;
+      resetConfusion();
+
+      scoreSpan.textContent = "0";
+
+      finalScreen.classList.add("hidden");
+      intro.classList.add("hidden");
+      game.classList.remove("hidden");
+
+      loadScenario(0);
+    }
+
+    // ==========================
+    // Eventos
+    // ==========================
+    startBtn.addEventListener("click", () => initGame());
+
+    hintBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      handleHint();
+    });
+
+    answerBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      handleAnswer();
+    });
+
+    nextBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      handleNext();
+    });
+
+    playAgainBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      document.getElementById('progress-bar').style.width = '0%';
+      finalScreen.classList.add("hidden");
+      game.classList.add("hidden");
+      intro.classList.remove("hidden");
+    });
+
+    choiceButtons.forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const choice = btn.dataset.choice;
+        applyChoice(choice);
+      });
+    });
+
+    choiceClose.addEventListener("click", (e) => {
+      e.stopPropagation();
+      closeChoicePopup();
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!choicePopup.classList.contains("hidden")) {
+        if (!choicePopup.contains(e.target)) closeChoicePopup();
+      }
+    });
+
+    soundToggleBtn.addEventListener("click", () => {
+      applySoundState(!soundOn);
+    });
+  </script>
+</body>
+</html>

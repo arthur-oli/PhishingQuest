@@ -1,0 +1,1292 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Jogo - História: Phishing</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Press+Start+2P&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #1a1a1a;
+      --panel: #121932;
+      --panel-2: #0f1530;
+      --accent: #64ffda;
+      --accent-2: #00e5a8;
+      --ink: #e6f1ff;
+      --muted: #90a3bf;
+      --danger: #ff6b6b;
+      --ok: #7CFC00;
+      --warning: #ffd166;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 20px 12px 40px;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      background-image:
+        radial-gradient(ellipse at 20% 0%, rgba(100,255,218,.05) 0 60%, transparent 60%),
+        radial-gradient(ellipse at 120% 10%, rgba(0,229,168,.05) 0 60%, transparent 60%),
+        linear-gradient(90deg, rgba(255,255,255,.02) 1px, transparent 1px),
+        linear-gradient(0deg, rgba(255,255,255,.02) 1px, transparent 1px);
+      background-size: auto, auto, 32px 32px, 32px 32px;
+    }
+
+    /* ── Top Controls ── */
+    #topControls {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 200;
+      display: flex;
+      gap: 8px;
+    }
+    .top-btn {
+      background: var(--panel);
+      border: 2px solid #1f2a4a;
+      border-radius: 10px;
+      color: var(--ink);
+      cursor: pointer;
+      font-size: 18px;
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: border-color .15s, background .15s;
+    }
+    .top-btn:hover { border-color: var(--accent); background: #1b2447; }
+
+    /* ── Header ── */
+    .game-header {
+      max-width: 900px;
+      width: 100%;
+      padding: 0 0 12px;
+    }
+    .badge {
+      display: inline-flex;
+      gap: 8px;
+      align-items: center;
+      font-size: 12px;
+      color: #0a1733;
+      background: var(--accent);
+      padding: 8px 10px;
+      border-radius: 12px;
+      font-weight: 700;
+      box-shadow: 0 3px 0 #0fd1a4;
+    }
+
+    /* ── VN Wrapper ── */
+    #vn-wrapper {
+      max-width: 900px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    /* ── HUD ── */
+    #hud {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 10px 16px;
+      background: var(--panel);
+      border: 4px solid #1f2a4a;
+      border-bottom: none;
+      border-radius: 18px 18px 0 0;
+    }
+    #hud-score {
+      font-family: 'Press Start 2P', system-ui;
+      font-size: 10px;
+      color: var(--accent);
+      white-space: nowrap;
+    }
+    #hud-scenario {
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    #hud-progress-wrap {
+      flex: 1;
+      min-width: 80px;
+      height: 8px;
+      background: #0c132a;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    #hud-progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      border-radius: 4px;
+      transition: width .4s ease;
+      width: 0%;
+    }
+
+    /* ── Scene ── */
+    #scene-area {
+      height: 300px;
+      position: relative;
+      overflow: hidden;
+      border-left: 4px solid #1f2a4a;
+      border-right: 4px solid #1f2a4a;
+    }
+    #scene-bg {
+      position: absolute;
+      inset: 0;
+      transition: background .5s ease, background-color .5s;
+    }
+    #scene-character {
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      height: 88%;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      filter: drop-shadow(0 4px 24px rgba(0,0,0,.5));
+      transition: opacity .3s, left .3s, right .3s;
+    }
+    #scene-character.left  { left: 10%; transform: none; }
+    #scene-character.right { left: auto; right: 10%; transform: none; }
+    #scene-character svg { height: 100%; max-height: 260px; }
+
+    /* ── Dialogue ── */
+    .pixel-card {
+      background: linear-gradient(180deg, var(--panel) 0%, var(--panel-2) 100%);
+      border: 4px solid #1f2a4a;
+      border-radius: 0 0 16px 16px;
+      box-shadow: 0 0 0 3px #0c132a, 0 10px 24px rgba(0,0,0,.45);
+      padding: 22px 28px 20px;
+      cursor: pointer;
+      min-height: 160px;
+    }
+    #speaker-name {
+      font-family: 'Press Start 2P', system-ui;
+      font-size: 11px;
+      color: var(--accent);
+      margin-bottom: 14px;
+      min-height: 18px;
+    }
+    #dialogue-text {
+      font-size: 15px;
+      line-height: 1.9;
+      color: var(--ink);
+      min-height: 60px;
+      white-space: pre-line;
+    }
+    #subtext-hint {
+      margin-top: 14px;
+      font-size: 12px;
+      color: var(--muted);
+      font-style: italic;
+    }
+    #continue-btn {
+      margin-top: 16px;
+      font-size: 11px;
+      color: var(--accent);
+      display: none;
+      align-items: center;
+      gap: 6px;
+      animation: blink 1s step-end infinite;
+    }
+    @keyframes blink { 50% { opacity: 0; } }
+
+    /* ── Choices ── */
+    #choices-area {
+      max-width: 900px;
+      width: 100%;
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .choice-btn {
+      background: linear-gradient(180deg, var(--panel), var(--panel-2));
+      border: 2px solid #1f2a4a;
+      border-radius: 12px;
+      padding: 14px 18px;
+      text-align: left;
+      color: var(--ink);
+      font-size: 14px;
+      font-family: Inter, system-ui, sans-serif;
+      cursor: pointer;
+      transition: border-color .15s, transform .1s, background .15s;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .choice-btn:hover { border-color: var(--accent); transform: translateX(4px); }
+    .choice-btn:active { transform: translateX(2px); }
+    .choice-btn.correct { border-color: var(--ok); background: rgba(124,252,0,.08); }
+    .choice-btn.wrong   { border-color: var(--danger); background: rgba(255,107,107,.08); }
+    .choice-icon { font-size: 18px; flex-shrink: 0; }
+
+    /* ── Consequence Overlay ── */
+    #consequence-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 300;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0,0,0,.7);
+    }
+    #consequence-overlay.visible { display: flex; }
+    .consequence-card {
+      max-width: 480px;
+      width: 90%;
+      background: linear-gradient(180deg, var(--panel), var(--panel-2));
+      border: 3px solid #1f2a4a;
+      border-radius: 18px;
+      padding: 28px 28px 22px;
+      text-align: center;
+    }
+    .consequence-card.ok  { border-color: var(--ok);     box-shadow: 0 0 40px rgba(124,252,0,.3); }
+    .consequence-card.bad { border-color: var(--danger);  box-shadow: 0 0 40px rgba(255,107,107,.3); }
+    .consequence-icon { font-size: 40px; margin-bottom: 12px; }
+    .consequence-title { font-family: 'Press Start 2P', system-ui; font-size: 12px; margin-bottom: 8px; }
+    .consequence-card.ok  .consequence-title { color: var(--ok); }
+    .consequence-card.bad .consequence-title { color: var(--danger); }
+    .consequence-text { font-size: 14px; color: var(--ink); line-height: 1.6; }
+    .lesson-card {
+      background: rgba(100,255,218,.06);
+      border: 2px solid rgba(100,255,218,.4);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-top: 14px;
+      text-align: left;
+      font-size: 13px;
+      color: var(--ink);
+      line-height: 1.6;
+    }
+    .lesson-card strong { color: var(--accent); }
+
+    /* ── Finale ── */
+    #finale-screen {
+      display: none;
+      max-width: 900px;
+      width: 100%;
+      margin-top: 12px;
+    }
+    .finale-card {
+      background: linear-gradient(180deg, var(--panel), var(--panel-2));
+      border: 4px solid #1f2a4a;
+      border-radius: 18px;
+      box-shadow: 0 0 0 3px #0c132a, 0 10px 24px rgba(0,0,0,.45);
+      padding: 32px 28px;
+    }
+    .finale-title {
+      font-family: 'Press Start 2P', system-ui;
+      font-size: clamp(14px, 2.5vw, 20px);
+      text-align: center;
+      color: var(--accent);
+      margin-bottom: 8px;
+      line-height: 1.4;
+    }
+    .finale-rank {
+      font-family: 'Press Start 2P', system-ui;
+      font-size: clamp(16px, 3vw, 28px);
+      text-align: center;
+      margin: 20px 0 8px;
+      line-height: 1.4;
+    }
+    .finale-rank.expert { animation: glow 1.5s ease-in-out infinite alternate; }
+    @keyframes glow {
+      from { text-shadow: 0 0 8px var(--accent); }
+      to   { text-shadow: 0 0 30px var(--accent), 0 0 60px var(--accent-2); }
+    }
+    .finale-score-total {
+      text-align: center;
+      font-size: 14px;
+      color: var(--muted);
+      margin-bottom: 24px;
+    }
+    .finale-score-total strong { color: var(--ink); font-size: 22px; }
+    .scenario-breakdown {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    @media(max-width:600px){ .scenario-breakdown { grid-template-columns: 1fr; } }
+    .scenario-box {
+      background: rgba(255,255,255,.03);
+      border: 1px solid #1f2a4a;
+      border-radius: 12px;
+      padding: 14px;
+      text-align: center;
+    }
+    .scenario-box-title { font-size: 11px; color: var(--muted); margin-bottom: 6px; }
+    .scenario-box-score { font-family: 'Press Start 2P', system-ui; font-size: 18px; color: var(--accent); }
+    .finale-errors-section { margin-bottom: 24px; }
+    .finale-errors-title { font-family: 'Press Start 2P', system-ui; font-size: 10px; color: var(--warning); margin-bottom: 12px; }
+    .finale-error-item {
+      background: rgba(255,107,107,.06);
+      border: 1px solid rgba(255,107,107,.3);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 8px;
+      font-size: 13px;
+      color: var(--ink);
+    }
+    .finale-error-item strong { color: var(--warning); display: block; margin-bottom: 4px; font-size: 12px; }
+    .finale-all-correct {
+      text-align: center;
+      color: var(--ok);
+      font-size: 15px;
+      margin-bottom: 24px;
+      font-weight: 600;
+    }
+    .finale-restart-btn {
+      display: block;
+      width: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      color: #0a1733;
+      font-weight: 700;
+      font-family: 'Press Start 2P', system-ui;
+      font-size: 12px;
+      border: none;
+      border-radius: 12px;
+      padding: 16px;
+      cursor: pointer;
+      transition: transform .1s, box-shadow .1s;
+      letter-spacing: .05em;
+    }
+    .finale-restart-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(100,255,218,.3); }
+
+    /* ── Responsive ── */
+    @media(max-width:480px) {
+      body { padding: 12px 8px 32px; }
+      .pixel-card { padding: 14px 14px 12px; }
+      #scene-area { height: 220px; }
+      .choice-btn { font-size: 13px; padding: 12px 14px; }
+    }
+
+    .hidden { display: none !important; }
+
+    .btn-conclude {
+      display: block; width: 100%; background: transparent; color: var(--accent);
+      font-weight: 700; font-family: 'Press Start 2P', system-ui; font-size: 11px;
+      border: 2px solid var(--accent); border-radius: 12px; padding: 14px;
+      cursor: pointer; transition: transform .1s, box-shadow .1s, background .15s;
+      letter-spacing: .05em; text-decoration: none; text-align: center; margin-top: 12px;
+    }
+    .btn-conclude:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(100,255,218,.3); background: rgba(100,255,218,.08); }
+
+    .btn-new-tab-hint{text-align:right; font-size:11px; color:var(--muted); margin:6px 0 0; opacity:.8;}
+  </style>
+</head>
+<body>
+
+<div id="topControls">
+  <button class="top-btn" id="soundToggle" title="Som" aria-label="Alternar som">🔊</button>
+</div>
+
+<header class="game-header">
+  <span class="badge">🎮 Jogo · História: Phishing</span>
+</header>
+
+<div id="vn-wrapper">
+  <div id="hud">
+    <span id="hud-score">⭐ 0 pts</span>
+    <div id="hud-progress-wrap"><div id="hud-progress-bar"></div></div>
+    <span id="hud-scenario">Cenário 1/3</span>
+  </div>
+
+  <div id="scene-area">
+    <div id="scene-bg"></div>
+    <div id="scene-character"></div>
+  </div>
+
+  <div class="pixel-card" id="dialogue-box">
+    <div id="speaker-name"></div>
+    <div id="dialogue-text"></div>
+    <div id="subtext-hint"></div>
+    <div id="continue-btn">▶ Clique para continuar</div>
+  </div>
+</div>
+
+<div id="choices-area"></div>
+
+<div id="consequence-overlay">
+  <div class="consequence-card" id="consequence-card">
+    <div class="consequence-icon" id="csq-icon"></div>
+    <div class="consequence-title" id="csq-title"></div>
+    <div class="consequence-text" id="csq-text"></div>
+    <div class="lesson-card" id="csq-lesson"></div>
+  </div>
+</div>
+
+<div id="finale-screen">
+  <div class="finale-card">
+    <div class="finale-title">🏁 FIM DO TREINAMENTO</div>
+    <div id="finale-rank" class="finale-rank"></div>
+    <div class="finale-score-total">Pontuação total: <strong id="finale-score-num"></strong> / 300</div>
+    <div class="scenario-breakdown" id="finale-breakdown"></div>
+    <div class="finale-errors-section" id="finale-errors-section">
+      <div class="finale-errors-title">📋 Pontos de Atenção</div>
+      <div id="finale-errors-list"></div>
+    </div>
+    <button class="finale-restart-btn" id="restartBtn">↺ Jogar Novamente</button>
+      <button class="btn-conclude" onclick="window.top.location.href='https://sophia.ct.utfpr.edu.br/mod/lesson/view.php?id=2071'">Concluir Jogo ▶</button>
+      <p class="btn-new-tab-hint">↙ Abre na guia atual</p>
+  </div>
+</div>
+
+<script>
+// ─── PORTRAITS ───────────────────────────────────────────────────────────────
+const PORTRAITS = {
+  player: `<svg viewBox="0 0 120 220" xmlns="http://www.w3.org/2000/svg" width="120" height="220">
+    <defs><radialGradient id="pg" cx="50%" cy="40%" r="50%"><stop offset="0%" stop-color="#1e2d52"/><stop offset="100%" stop-color="#0f1530"/></radialGradient></defs>
+    <!-- body -->
+    <rect x="20" y="120" width="80" height="100" rx="10" fill="url(#pg)"/>
+    <!-- neck -->
+    <rect x="50" y="100" width="20" height="24" rx="4" fill="#c8a882"/>
+    <!-- head -->
+    <ellipse cx="60" cy="82" rx="26" ry="28" fill="#c8a882"/>
+    <!-- hair -->
+    <ellipse cx="60" cy="56" rx="27" ry="14" fill="#4a2c0a"/>
+    <!-- eyes -->
+    <ellipse cx="50" cy="82" rx="4" ry="4.5" fill="#0c1028"/>
+    <ellipse cx="70" cy="82" rx="4" ry="4.5" fill="#0c1028"/>
+    <circle cx="51.5" cy="80.5" r="1.2" fill="#fff"/>
+    <circle cx="71.5" cy="80.5" r="1.2" fill="#fff"/>
+    <!-- mouth -->
+    <path d="M52 94 Q60 100 68 94" stroke="#8c6040" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <!-- collar -->
+    <path d="M35 120 L60 140 L85 120" stroke="#64ffda" stroke-width="3" fill="none"/>
+    <!-- badge -->
+    <rect x="30" y="150" width="28" height="18" rx="4" fill="#64ffda"/>
+    <text x="44" y="162" font-size="7" fill="#0a1733" text-anchor="middle" font-family="sans-serif" font-weight="bold">ANA</text>
+    <!-- arms -->
+    <rect x="5" y="122" width="18" height="60" rx="8" fill="url(#pg)"/>
+    <rect x="97" y="122" width="18" height="60" rx="8" fill="url(#pg)"/>
+  </svg>`,
+
+  scammer_email: `<svg viewBox="0 0 120 220" xmlns="http://www.w3.org/2000/svg" width="120" height="220">
+    <defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2a0a0a"/><stop offset="100%" stop-color="#1a0505"/></linearGradient></defs>
+    <!-- body shadow -->
+    <ellipse cx="60" cy="210" rx="40" ry="8" fill="rgba(0,0,0,.4)"/>
+    <!-- cloak body -->
+    <path d="M10 130 Q15 90 60 80 Q105 90 110 130 L100 220 H20 Z" fill="url(#sg)"/>
+    <!-- envelope face -->
+    <rect x="25" y="60" width="70" height="55" rx="8" fill="#1a0505" stroke="#ff6b6b" stroke-width="2"/>
+    <path d="M25 68 L60 90 L95 68" stroke="#ff6b6b" stroke-width="2" fill="none"/>
+    <!-- danger icon -->
+    <polygon points="60,72 70,88 50,88" fill="#ff6b6b" opacity=".9"/>
+    <text x="60" y="86" font-size="9" fill="#1a0505" text-anchor="middle" font-family="sans-serif" font-weight="bold">!</text>
+    <!-- eyes in envelope -->
+    <ellipse cx="47" cy="100" rx="5" ry="5" fill="#ff6b6b"/>
+    <ellipse cx="73" cy="100" rx="5" ry="5" fill="#ff6b6b"/>
+    <!-- glow -->
+    <ellipse cx="47" cy="100" rx="8" ry="8" fill="rgba(255,107,107,.15)"/>
+    <ellipse cx="73" cy="100" rx="8" ry="8" fill="rgba(255,107,107,.15)"/>
+    <!-- arms -->
+    <path d="M20 140 Q5 150 8 170" stroke="#2a0a0a" stroke-width="16" fill="none" stroke-linecap="round"/>
+    <path d="M100 140 Q115 150 112 170" stroke="#2a0a0a" stroke-width="16" fill="none" stroke-linecap="round"/>
+  </svg>`,
+
+  scammer_sms: `<svg viewBox="0 0 120 220" xmlns="http://www.w3.org/2000/svg" width="120" height="220">
+    <defs><linearGradient id="smsg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0d1a0d"/><stop offset="100%" stop-color="#060d06"/></linearGradient></defs>
+    <!-- body -->
+    <path d="M15 130 Q20 95 60 85 Q100 95 105 130 L98 220 H22 Z" fill="url(#smsg)"/>
+    <!-- head (shadowy) -->
+    <ellipse cx="60" cy="70" rx="28" ry="28" fill="#0d1a0d" stroke="#1a3a1a" stroke-width="2"/>
+    <!-- hood shadow -->
+    <ellipse cx="60" cy="46" rx="30" ry="16" fill="#050d05"/>
+    <!-- phone glow -->
+    <rect x="38" y="55" width="44" height="30" rx="6" fill="#0a2a0a" stroke="#00e5a8" stroke-width="1.5"/>
+    <rect x="42" y="59" width="36" height="22" rx="3" fill="#001a0f"/>
+    <!-- SMS lines on phone -->
+    <rect x="44" y="62" width="24" height="3" rx="1.5" fill="#00e5a8" opacity=".7"/>
+    <rect x="44" y="67" width="18" height="3" rx="1.5" fill="#00e5a8" opacity=".5"/>
+    <rect x="44" y="72" width="20" height="3" rx="1.5" fill="#ff6b6b" opacity=".8"/>
+    <!-- phone glow aura -->
+    <rect x="35" y="52" width="50" height="36" rx="8" fill="rgba(0,229,168,.07)"/>
+    <!-- eyes above phone -->
+    <ellipse cx="48" cy="52" rx="4" ry="3.5" fill="#ff6b6b"/>
+    <ellipse cx="72" cy="52" rx="4" ry="3.5" fill="#ff6b6b"/>
+    <!-- arms -->
+    <path d="M22 138 Q10 155 14 175" stroke="#0d1a0d" stroke-width="15" fill="none" stroke-linecap="round"/>
+    <path d="M98 138 Q110 155 106 175" stroke="#0d1a0d" stroke-width="15" fill="none" stroke-linecap="round"/>
+    <!-- hands holding phone hint -->
+    <ellipse cx="60" cy="90" rx="12" ry="6" fill="#0a1a0a" opacity=".6"/>
+  </svg>`,
+
+  colleague: `<svg viewBox="0 0 120 220" xmlns="http://www.w3.org/2000/svg" width="120" height="220">
+    <defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1a2540"/><stop offset="100%" stop-color="#0f1830"/></linearGradient></defs>
+    <!-- body suit -->
+    <rect x="18" y="115" width="84" height="105" rx="10" fill="url(#cg)"/>
+    <!-- neck -->
+    <rect x="50" y="98" width="20" height="22" rx="4" fill="#d4a06a"/>
+    <!-- head -->
+    <ellipse cx="60" cy="80" rx="27" ry="28" fill="#d4a06a"/>
+    <!-- hair -->
+    <ellipse cx="60" cy="54" rx="28" ry="13" fill="#2c1a00"/>
+    <rect x="32" y="56" width="10" height="22" rx="5" fill="#2c1a00"/>
+    <rect x="78" y="56" width="10" height="22" rx="5" fill="#2c1a00"/>
+    <!-- eyes -->
+    <ellipse cx="50" cy="80" rx="4" ry="4.5" fill="#1a0f00"/>
+    <ellipse cx="70" cy="80" rx="4" ry="4.5" fill="#1a0f00"/>
+    <circle cx="51.5" cy="78.5" r="1.2" fill="#fff"/>
+    <circle cx="71.5" cy="78.5" r="1.2" fill="#fff"/>
+    <!-- smile -->
+    <path d="M50 93 Q60 102 70 93" stroke="#8c5020" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <!-- tie -->
+    <path d="M56 115 L60 135 L64 115" fill="#64ffda"/>
+    <!-- shirt collar -->
+    <path d="M38 115 L60 132 L82 115" stroke="#fff" stroke-width="2" fill="none"/>
+    <!-- arms -->
+    <rect x="4" y="118" width="17" height="58" rx="8" fill="url(#cg)"/>
+    <rect x="99" y="118" width="17" height="58" rx="8" fill="url(#cg)"/>
+    <!-- ID badge -->
+    <rect x="68" y="145" width="24" height="16" rx="4" fill="#64ffda"/>
+    <text x="80" y="156" font-size="6" fill="#0a1733" text-anchor="middle" font-family="sans-serif" font-weight="bold">TI</text>
+  </svg>`,
+
+  expert: `<svg viewBox="0 0 120 220" xmlns="http://www.w3.org/2000/svg" width="120" height="220">
+    <defs><linearGradient id="eg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0f2040"/><stop offset="100%" stop-color="#0a1530"/></linearGradient></defs>
+    <!-- body -->
+    <rect x="15" y="112" width="90" height="108" rx="10" fill="url(#eg)" stroke="#64ffda" stroke-width="1.5"/>
+    <!-- neck -->
+    <rect x="50" y="95" width="20" height="22" rx="4" fill="#c0a080"/>
+    <!-- head -->
+    <ellipse cx="60" cy="77" rx="27" ry="28" fill="#c0a080"/>
+    <!-- hair (short grey) -->
+    <ellipse cx="60" cy="52" rx="26" ry="12" fill="#7a8090"/>
+    <!-- glasses -->
+    <rect x="36" y="72" width="20" height="14" rx="5" fill="none" stroke="#64ffda" stroke-width="2"/>
+    <rect x="64" y="72" width="20" height="14" rx="5" fill="none" stroke="#64ffda" stroke-width="2"/>
+    <line x1="56" y1="79" x2="64" y2="79" stroke="#64ffda" stroke-width="2"/>
+    <!-- eyes -->
+    <ellipse cx="46" cy="79" rx="3.5" ry="4" fill="#1a1a2a"/>
+    <ellipse cx="74" cy="79" rx="3.5" ry="4" fill="#1a1a2a"/>
+    <!-- serious mouth -->
+    <line x1="51" y1="94" x2="69" y2="94" stroke="#9a7050" stroke-width="2" stroke-linecap="round"/>
+    <!-- shield on chest -->
+    <path d="M46 138 L60 132 L74 138 L74 158 Q60 166 46 158 Z" fill="rgba(100,255,218,.2)" stroke="#64ffda" stroke-width="2"/>
+    <text x="60" y="153" font-size="10" fill="#64ffda" text-anchor="middle" font-family="sans-serif" font-weight="bold">🔒</text>
+    <!-- arms -->
+    <rect x="3" y="115" width="15" height="62" rx="7" fill="url(#eg)" stroke="#64ffda" stroke-width="1"/>
+    <rect x="102" y="115" width="15" height="62" rx="7" fill="url(#eg)" stroke="#64ffda" stroke-width="1"/>
+  </svg>`
+};
+
+// ─── BG STYLES ───────────────────────────────────────────────────────────────
+const BG_STYLES = {
+  email_inbox: {
+    bg: '#0a1225',
+    extra: `
+      <div style="position:absolute;inset:0;overflow:hidden;opacity:.18">
+        ${[40,75,110,145,175,205,235].map(y=>`<div style="position:absolute;left:80px;right:20px;top:${y}px;height:18px;background:#b5c8ff;border-radius:3px"></div><div style="position:absolute;left:20px;top:${y+2}px;width:50px;height:14px;background:#64ffda;border-radius:3px"></div>`).join('')}
+      </div>
+      <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,18,37,.2)0%,rgba(10,18,37,.8)100%)"></div>`
+  },
+  bank_fake: {
+    bg: '#071428',
+    extra: `
+      <div style="position:absolute;top:30px;left:50%;transform:translateX(-50%);width:85%;background:#0c1f3d;border-radius:8px;border:2px solid #1f2a4a;padding:8px 12px;font-family:monospace;font-size:11px;color:#b5c8ff">
+        <span style="color:#ff6b6b;font-weight:bold">🔴</span> &nbsp;
+        <span style="background:#1a2a4a;padding:2px 8px;border-radius:4px;color:#ff6b6b">http://banco-seguro.tk/acesso</span>
+      </div>
+      <div style="position:absolute;top:80px;left:50%;transform:translateX(-50%);width:85%;background:#0c1f3d;border-radius:8px;border:2px solid #1f2a4a;padding:16px;text-align:center">
+        <div style="color:#ffd166;font-size:13px;font-weight:bold;margin-bottom:8px">⚠️ VERIFIQUE SUA CONTA</div>
+        <div style="background:#0a1728;border:1px solid #243458;border-radius:6px;padding:8px;margin-bottom:8px">
+          <div style="color:#90a3bf;font-size:10px;margin-bottom:4px">Usuário</div>
+          <div style="height:18px;background:#152040;border-radius:4px"></div>
+        </div>
+        <div style="background:#0a1728;border:1px solid #243458;border-radius:6px;padding:8px">
+          <div style="color:#90a3bf;font-size:10px;margin-bottom:4px">Senha</div>
+          <div style="height:18px;background:#152040;border-radius:4px"></div>
+        </div>
+      </div>`
+  },
+  phone_sms: {
+    bg: '#071a0f',
+    extra: `
+      <div style="position:absolute;top:40px;left:50%;transform:translateX(-50%);width:160px;background:#0a2010;border-radius:22px;border:3px solid #1a4a2a;padding:12px;box-shadow:0 0 30px rgba(0,229,168,.2)">
+        <div style="background:#041408;border-radius:12px;padding:10px;font-size:11px;color:#00e5a8;font-family:monospace">
+          <div style="color:#90a3bf;font-size:9px;margin-bottom:6px">SMS · agora</div>
+          <div style="color:#e6f1ff">Parabéns! Você ganhou R$500. Clique: bit.ly/g4nhe</div>
+        </div>
+      </div>
+      <div style="position:absolute;bottom:10px;left:50%;transform:translateX(-50%);font-size:32px;opacity:.15">📱</div>`
+  },
+  prize_fake: {
+    bg: '#1a0a02',
+    extra: `
+      <div style="position:absolute;top:20px;left:50%;transform:translateX(-50%);width:85%;text-align:center">
+        <div style="background:linear-gradient(135deg,#7a3000,#b84500);border-radius:10px;padding:12px;border:3px solid #ffd166;box-shadow:0 0 25px rgba(255,150,0,.3)">
+          <div style="font-family:'Press Start 2P',monospace;font-size:14px;color:#ffd166;margin-bottom:6px">🎉 PARABÉNS!</div>
+          <div style="font-size:12px;color:#fff;line-height:1.5">Você foi selecionado para receber <strong style="color:#ffd166">R$ 1.000,00</strong></div>
+        </div>
+        <div style="margin-top:8px;font-size:11px;color:#ff9a3c;opacity:.8">⏳ Oferta expira em: 00:04:59</div>
+      </div>`
+  },
+  office: {
+    bg: '#0c0f20',
+    extra: `
+      <div style="position:absolute;bottom:0;left:0;right:0;height:80px;background:linear-gradient(0deg,#0a0e1d,transparent)"></div>
+      <div style="position:absolute;bottom:20px;left:30px;width:120px;height:70px;background:#0e1530;border-radius:4px;border:1px solid #1f2a4a"></div>
+      <div style="position:absolute;bottom:20px;left:170px;width:80px;height:50px;background:#0e1530;border-radius:4px;border:1px solid #1f2a4a"></div>
+      <div style="position:absolute;top:0;left:0;right:0;height:60px;background:linear-gradient(180deg,rgba(100,255,218,.03),transparent)"></div>
+      <div style="position:absolute;top:30px;right:30px;font-size:22px;opacity:.2">🏢</div>`
+  },
+  vpn_fake: {
+    bg: '#0d0718',
+    extra: `
+      <div style="position:absolute;top:30px;left:50%;transform:translateX(-50%);width:82%;background:#140c24;border-radius:10px;border:2px solid #3a1a6a;padding:14px;box-shadow:0 0 20px rgba(120,60,200,.2)">
+        <div style="text-align:center;font-size:12px;color:#c084fc;font-weight:bold;margin-bottom:10px">🔐 SecureVPN - Acesso Corporativo</div>
+        <div style="background:#0c0820;border-radius:6px;padding:8px;margin-bottom:8px;border:1px solid #2a1050">
+          <div style="color:#90a3bf;font-size:10px;margin-bottom:3px">Email corporativo</div>
+          <div style="height:16px;background:#1a0e30;border-radius:3px"></div>
+        </div>
+        <div style="background:#0c0820;border-radius:6px;padding:8px;border:1px solid #2a1050">
+          <div style="color:#ff6b6b;font-size:10px;margin-bottom:3px">Senha atual (necessária para verificação)</div>
+          <div style="height:16px;background:#1a0e30;border-radius:3px"></div>
+        </div>
+        <div style="margin-top:10px;background:#3a1a6a;border-radius:6px;padding:8px;text-align:center;font-size:11px;color:#e6f1ff">Entrar</div>
+      </div>`
+  }
+};
+
+// ─── STORY NODES ─────────────────────────────────────────────────────────────
+const STORY = {
+  // ── INTRO ──
+  intro: {
+    id:'intro', type:'narration', bg:'office', speaker:null, portrait:'player', portraitSide:'right',
+    text:'Bem-vindo ao treinamento de segurança da empresa! Você é Ana, recém-contratada no departamento financeiro da CorpTech.',
+    subtext:'Clique ou pressione espaço para continuar.',
+    next:'intro_learn', scenarioId:null
+  },
+  intro_learn: {
+    id:'intro_learn', type:'narration', bg:'office', speaker:'Treinador', portrait:'expert', portraitSide:'left',
+    text:'Ana, hoje você vai enfrentar três situações reais de phishing que acontecem todos os dias nas empresas. Suas decisões vão determinar o quanto você está preparada para proteger a empresa - e a si mesma.',
+    subtext:'Dica: sempre há uma escolha mais segura!',
+    next:'c1_start', scenarioId:null
+  },
+
+  // ── CENÁRIO 1 - EMAIL PHISHING BANCÁRIO ──
+  c1_start: {
+    id:'c1_start', type:'narration', bg:'office', speaker:null, portrait:'player', portraitSide:'right',
+    text:'📧 CENÁRIO 1 - Email Phishing Bancário\n\nVocê acabou de chegar ao trabalho e está verificando seu email corporativo.',
+    next:'c1_open_inbox', scenarioId:1
+  },
+  c1_open_inbox: {
+    id:'c1_open_inbox', type:'narration', bg:'email_inbox', speaker:'Sistema', portrait:null, portraitSide:null,
+    text:'Você tem 12 novos emails. Entre eles, um chama atenção: assunto "URGENTE: Sua conta bancária será bloqueada em 24h - Ação necessária".',
+    next:'c1_read_email', scenarioId:1
+  },
+  c1_read_email: {
+    id:'c1_read_email', type:'dialogue', bg:'bank_fake', speaker:'Email Suspeito', portrait:'scammer_email', portraitSide:'left',
+    text:'De: suporte@bradesco-seguranca.tk\n\nPrezado cliente, identificamos atividade suspeita. Para evitar o bloqueio imediato, acesse o link abaixo e confirme seus dados.\n\n🔗 http://bradesco-seguranca.tk/verificar',
+    subtext:'Algo nesse email parece estranho...',
+    next:'c1_choice_email', scenarioId:1
+  },
+  c1_choice_email: {
+    id:'c1_choice_email', type:'choice', bg:'bank_fake', speaker:'Ana', portrait:'player', portraitSide:'right',
+    text:'O que você faz?', subtext:null, next:null, scenarioId:1,
+    choices:[
+      { text:'🖱️ Clicar no link para verificar a conta', next:'c1_click_bad', pointsDelta:-30, isCorrect:false },
+      { text:'🔍 Verificar o endereço do remetente antes de qualquer coisa', next:'c1_check_sender', pointsDelta:20, isCorrect:true }
+    ]
+  },
+  c1_click_bad: {
+    id:'c1_click_bad', type:'consequence', bg:'bank_fake', speaker:null, portrait:'scammer_email', portraitSide:'left',
+    isCorrect:false,
+    csqIcon:'💀', csqTitle:'ERRO CRÍTICO!',
+    csqText:'Você clicou no link! A página falsa coletou seus dados bancários. Um golpista agora tem acesso à sua conta.',
+    csqLesson:'<strong>Lição:</strong> Nunca clique em links de emails urgentes. O domínio <em>bradesco-seguranca.tk</em> não pertence ao Bradesco - o banco usa <em>bradesco.com.br</em>. O sufixo <em>.tk</em> é sinal de alerta imediato.',
+    text:'', next:'c1_choice_action', scenarioId:1
+  },
+  c1_check_sender: {
+    id:'c1_check_sender', type:'dialogue', bg:'email_inbox', speaker:'Ana', portrait:'player', portraitSide:'right',
+    text:'Espera... o remetente é "bradesco-seguranca.tk"? O banco de verdade usa "@bradesco.com.br". E esse link vai para um domínio .tk? Isso é claramente suspeito!',
+    subtext:'+20 pts - Boa observação!',
+    next:'c1_sender_ok', scenarioId:1
+  },
+  c1_sender_ok: {
+    id:'c1_sender_ok', type:'narration', bg:'email_inbox', speaker:'Dica de Segurança', portrait:'expert', portraitSide:'left',
+    text:'Exato! O domínio raiz do remetente (a parte após o último @) precisa bater com o site oficial da empresa. ".tk" é gratuito e muito usado em golpes. Urgência artificial ("24 horas") é outra bandeira vermelha clássica.',
+    next:'c1_choice_action', scenarioId:1
+  },
+  c1_choice_action: {
+    id:'c1_choice_action', type:'choice', bg:'email_inbox', speaker:'Ana', portrait:'player', portraitSide:'right',
+    text:'Você confirmou que é phishing. Qual o próximo passo?', subtext:'Escolha a melhor ação de resposta.', next:null, scenarioId:1,
+    choices:[
+      { text:'📞 Ligar para o banco pelo número oficial no cartão', next:'c1_call_bank', pointsDelta:30, isCorrect:true },
+      { text:'🛡️ Reportar o email para o time de TI/Segurança', next:'c1_report_it', pointsDelta:20, isCorrect:true },
+      { text:'🗑️ Deletar o email e ignorar', next:'c1_delete', pointsDelta:5, isCorrect:false }
+    ]
+  },
+  c1_call_bank: {
+    id:'c1_call_bank', type:'consequence', bg:'office', speaker:null, portrait:'expert', portraitSide:'left',
+    isCorrect:true,
+    csqIcon:'✅', csqTitle:'PERFEITO!',
+    csqText:'Você ligou para o banco usando o número oficial no verso do cartão e confirmou que não existe nenhuma pendência. A tentativa de golpe foi neutralizada!',
+    csqLesson:'<strong>Melhor prática:</strong> Sempre use canais oficiais (número do cartão, site digitado manualmente) para verificar comunicados urgentes. Nunca use contatos fornecidos no email suspeito.',
+    text:'', next:'c1_end', scenarioId:1
+  },
+  c1_report_it: {
+    id:'c1_report_it', type:'consequence', bg:'office', speaker:null, portrait:'colleague', portraitSide:'left',
+    isCorrect:true,
+    csqIcon:'🛡️', csqTitle:'MUITO BOM!',
+    csqText:'Você reportou o email à equipe de Segurança da Informação. Eles bloquearam o domínio malicioso para todos os funcionários da empresa!',
+    csqLesson:'<strong>Boa prática:</strong> Reportar phishing ao time de TI protege toda a organização. A maioria das empresas tem um botão "Reportar Phishing" ou email dedicado.',
+    text:'', next:'c1_end', scenarioId:1
+  },
+  c1_delete: {
+    id:'c1_delete', type:'consequence', bg:'office', speaker:null, portrait:'player', portraitSide:'right',
+    isCorrect:false,
+    csqIcon:'⚠️', csqTitle:'PODE MELHORAR',
+    csqText:'Você deletou o email, o que é melhor do que clicar no link. Mas outros colegas podem receber o mesmo golpe.',
+    csqLesson:'<strong>Lição:</strong> Só deletar não é suficiente. Reportar ao time de TI permite bloquear o domínio malicioso e proteger todos os outros funcionários.',
+    text:'', next:'c1_end', scenarioId:1
+  },
+  c1_end: {
+    id:'c1_end', type:'end_scenario', bg:'office', speaker:'Treinador', portrait:'expert', portraitSide:'left',
+    text:'Cenário 1 concluído! Você aprendeu a identificar phishing bancário por email. Lembre-se: domínio falso + urgência = golpe.',
+    next:'c2_intro', scenarioId:1
+  },
+
+  // ── CENÁRIO 2 - SMISHING (SMS/PRÊMIO) ──
+  c2_intro: {
+    id:'c2_intro', type:'narration', bg:'office', speaker:null, portrait:'player', portraitSide:'right',
+    text:'📱 CENÁRIO 2 - Smishing (Golpe por SMS)\n\nHora do almoço. Você recebe uma mensagem de texto no seu celular pessoal.',
+    next:'c2_read_sms', scenarioId:2
+  },
+  c2_read_sms: {
+    id:'c2_read_sms', type:'dialogue', bg:'phone_sms', speaker:'SMS Desconhecido', portrait:'scammer_sms', portraitSide:'left',
+    text:'SMS de +55 (11) 98xxx-xxxx:\n\n"PARABÉNS! Seu número foi sorteado e você ganhou R$1.000 no Pix! Para receber, acesse agora: bit.ly/pix-premio-vc"\n\nOferta expira em 2 horas!',
+    subtext:'Smishing = SMS + Phishing',
+    next:'c2_choice_first', scenarioId:2
+  },
+  c2_choice_first: {
+    id:'c2_choice_first', type:'choice', bg:'phone_sms', speaker:'Ana', portrait:'player', portraitSide:'right',
+    text:'Sua reação inicial ao SMS?', subtext:null, next:null, scenarioId:2,
+    choices:[
+      { text:'🔗 Clicar no link - pode ser verdade!', next:'c2_click_bad', pointsDelta:-40, isCorrect:false },
+      { text:'🤔 Estranho... não me inscrevi em nenhum sorteio', next:'c2_suspicious', pointsDelta:25, isCorrect:true }
+    ]
+  },
+  c2_click_bad: {
+    id:'c2_click_bad', type:'consequence', bg:'prize_fake', speaker:null, portrait:'scammer_sms', portraitSide:'left',
+    isCorrect:false,
+    csqIcon:'💸', csqTitle:'GOLPE!',
+    csqText:'A página solicitou seus dados bancários "para depositar o prêmio". Seus dados foram roubados e sua conta foi esvaziada. O prêmio nunca existiu.',
+    csqLesson:'<strong>Lição:</strong> Link encurtado (bit.ly, goo.gl, tinyurl) em SMS é uma bandeira vermelha enorme. Golpistas usam URLs curtas para esconder o domínio malicioso. Sorteios legítimos não pedem dados bancários para "depositar prêmios".',
+    text:'', next:'c2_choice_link', scenarioId:2
+  },
+  c2_suspicious: {
+    id:'c2_suspicious', type:'dialogue', bg:'phone_sms', speaker:'Ana', portrait:'player', portraitSide:'right',
+    text:'Espera. Eu nunca participei de nenhum sorteio. E esse link encurtado "bit.ly"... não dá pra ver para onde vai. E a urgência de "2 horas"... isso cheira a golpe!',
+    subtext:'+25 pts - Excelente senso crítico!',
+    next:'c2_analyze', scenarioId:2
+  },
+  c2_analyze: {
+    id:'c2_analyze', type:'narration', bg:'phone_sms', speaker:'Dica de Segurança', portrait:'expert', portraitSide:'left',
+    text:'Correto! Três sinais clássicos de smishing: (1) Prêmio não solicitado, (2) Link encurtado que esconde o destino real, (3) Urgência artificial para te apressar sem pensar.',
+    next:'c2_choice_link', scenarioId:2
+  },
+  c2_choice_link: {
+    id:'c2_choice_link', type:'choice', bg:'phone_sms', speaker:'Ana', portrait:'player', portraitSide:'right',
+    text:'Como você lida com esse SMS falso?', subtext:null, next:null, scenarioId:2,
+    choices:[
+      { text:'🚫 Bloquear o número e deletar a mensagem', next:'c2_block', pointsDelta:15, isCorrect:false },
+      { text:'📡 Denunciar o número à ANATEL (canal 1331)', next:'c2_report', pointsDelta:35, isCorrect:true },
+      { text:'⚠️ Avisar amigos e familiares sobre o golpe', next:'c2_warn', pointsDelta:20, isCorrect:true }
+    ]
+  },
+  c2_block: {
+    id:'c2_block', type:'consequence', bg:'office', speaker:null, portrait:'player', portraitSide:'right',
+    isCorrect:false,
+    csqIcon:'👍', csqTitle:'BOM, MAS INCOMPLETO',
+    csqText:'Bloquear é um bom começo, mas esse número pode continuar enganando outras pessoas.',
+    csqLesson:'<strong>Melhor ação:</strong> Além de bloquear, denuncie à ANATEL pelo 1331 ou pelo site da ANATEL. Isso ajuda a derrubar números usados em golpes em massa.',
+    text:'', next:'c2_end', scenarioId:2
+  },
+  c2_report: {
+    id:'c2_report', type:'consequence', bg:'office', speaker:null, portrait:'expert', portraitSide:'left',
+    isCorrect:true,
+    csqIcon:'🏆', csqTitle:'EXCELENTE!',
+    csqText:'Você denunciou à ANATEL! O número foi investigado e desativado em 48 horas, impedindo que centenas de pessoas fossem enganadas.',
+    csqLesson:'<strong>Sabia?</strong> A ANATEL tem um canal específico (1331) para denúncias de SMS fraudulentos. Cada denúncia ajuda a combater redes de golpe em escala.',
+    text:'', next:'c2_end', scenarioId:2
+  },
+  c2_warn: {
+    id:'c2_warn', type:'consequence', bg:'office', speaker:null, portrait:'colleague', portraitSide:'left',
+    isCorrect:true,
+    csqIcon:'✅', csqTitle:'MUITO BEM!',
+    csqText:'Você avisou família e amigos. Sua avó, que teria caído no golpe, agradeceu muito!',
+    csqLesson:'<strong>Boa prática:</strong> Compartilhar informações sobre golpes circulando protege pessoas vulneráveis. Combine com a denúncia à ANATEL para o impacto máximo.',
+    text:'', next:'c2_end', scenarioId:2
+  },
+  c2_end: {
+    id:'c2_end', type:'end_scenario', bg:'office', speaker:'Treinador', portrait:'expert', portraitSide:'left',
+    text:'Cenário 2 concluído! Smishing é tão perigoso quanto phishing por email. Link encurtado + prêmio não solicitado + urgência = golpe garantido.',
+    next:'c3_intro', scenarioId:2
+  },
+
+  // ── CENÁRIO 3 - SPEAR PHISHING CORPORATIVO ──
+  c3_intro: {
+    id:'c3_intro', type:'narration', bg:'office', speaker:null, portrait:'player', portraitSide:'right',
+    text:'🎯 CENÁRIO 3 - Spear Phishing Corporativo\n\nDe volta ao trabalho. Você recebe um email do "seu diretor", Carlos Mendes.',
+    next:'c3_read_email', scenarioId:3
+  },
+  c3_read_email: {
+    id:'c3_read_email', type:'dialogue', bg:'vpn_fake', speaker:'Email do "Diretor"', portrait:'scammer_email', portraitSide:'left',
+    text:'De: carlos.mendes@corptec.co\nPara: ana.silva@corptec.com.br\n\nAna,\n\nNecessito de acesso urgente ao sistema ERP para uma reunião daqui a 30 minutos. Acesse agora a VPN pelo novo portal: http://corptec-vpn.net/acesso\n\nUse sua senha atual na primeira vez.\n\n- Carlos',
+    subtext:'Spear Phishing = ataque direcionado e personalizado',
+    next:'c3_choice_initial', scenarioId:3
+  },
+  c3_choice_initial: {
+    id:'c3_choice_initial', type:'choice', bg:'vpn_fake', speaker:'Ana', portrait:'player', portraitSide:'right',
+    text:'O email parece ser do seu diretor. O que você faz?', subtext:null, next:null, scenarioId:3,
+    choices:[
+      { text:'🔓 Acessar o portal imediatamente para ajudar o Carlos', next:'c3_trust_bad', pointsDelta:-50, isCorrect:false },
+      { text:'🤨 Algo está estranho nesse email...', next:'c3_doubt', pointsDelta:20, isCorrect:true }
+    ]
+  },
+  c3_trust_bad: {
+    id:'c3_trust_bad', type:'consequence', bg:'vpn_fake', speaker:null, portrait:'scammer_email', portraitSide:'left',
+    isCorrect:false,
+    csqIcon:'🔴', csqTitle:'COMPROMETIDO!',
+    csqText:'Você inseriu sua senha no portal falso. Os atacantes agora têm suas credenciais corporativas e acesso total aos sistemas da empresa.',
+    csqLesson:'<strong>Lição:</strong> Repare: o email veio de <em>corptec.co</em>, não <em>corptec.com.br</em>. O ".co" é um domínio diferente, registrado pelo atacante. Além disso, nenhum sistema legítimo pede sua "senha atual" em um portal de acesso.',
+    text:'', next:'c3_choice_verify_2', scenarioId:3
+  },
+  c3_doubt: {
+    id:'c3_doubt', type:'dialogue', bg:'vpn_fake', speaker:'Ana', portrait:'player', portraitSide:'right',
+    text:'Esperem... O Carlos normalmente usa o sistema pelo jeito padrão. E esse domínio... "corptec.co" em vez de "corptec.com.br"? E pedir minha SENHA ATUAL? Isso nunca acontece.',
+    subtext:'+20 pts - Excelente atenção aos detalhes!',
+    next:'c3_analyze_spear', scenarioId:3
+  },
+  c3_analyze_spear: {
+    id:'c3_analyze_spear', type:'narration', bg:'vpn_fake', speaker:'Dica de Segurança', portrait:'expert', portraitSide:'left',
+    text:'Perfeito! Spear phishing usa informações reais (nome, cargo, empresa) para parecer legítimo. Três sinais aqui: (1) Domínio .co vs .com.br, (2) "senha atual" = sempre golpe, (3) Urgência artificial de 30 minutos.',
+    next:'c3_choice_verify', scenarioId:3
+  },
+  c3_choice_verify: {
+    id:'c3_choice_verify', type:'choice', bg:'office', speaker:'Ana', portrait:'player', portraitSide:'right',
+    text:'Como você verifica se o email é legítimo?', subtext:'Escolha a melhor forma de verificação.', next:null, scenarioId:3,
+    choices:[
+      { text:'📧 Responder o email perguntando se é verdadeiro', next:'c3_reply', pointsDelta:-10, isCorrect:false },
+      { text:'📞 Ligar para o Carlos pelo telefone corporativo cadastrado', next:'c3_call_carlos', pointsDelta:40, isCorrect:true },
+      { text:'🚨 Reportar imediatamente ao CISO / equipe de segurança', next:'c3_report_ciso', pointsDelta:30, isCorrect:true }
+    ]
+  },
+  c3_reply: {
+    id:'c3_reply', type:'consequence', bg:'office', speaker:null, portrait:'scammer_email', portraitSide:'left',
+    isCorrect:false,
+    csqIcon:'⚠️', csqTitle:'RESPOSTA INSUFICIENTE',
+    csqText:'Você respondeu para o email atacante. Eles agora sabem que sua conta está ativa e continuam o ataque com mais informações sobre você.',
+    csqLesson:'<strong>Lição:</strong> Nunca verifique um email suspeito RESPONDENDO para ele - você pode estar respondendo ao próprio atacante. Use um canal totalmente diferente (telefone, pessoalmente) para verificar.',
+    text:'', next:'c3_choice_verify_2', scenarioId:3
+  },
+  c3_choice_verify_2: {
+    id:'c3_choice_verify_2', type:'choice', bg:'vpn_fake', speaker:'Golpista (fingindo ser Carlos)', portrait:'scammer_email', portraitSide:'left',
+    text:'"Ana, é urgente mesmo! Precisa ser agora! Só acessa rápido o portal e coloca sua senha. Confie em mim!"',
+    subtext:'Eles estão pressionando ainda mais...', next:null, scenarioId:3,
+    choices:[
+      { text:'🔓 Ok, vou acessar para ajudar o Carlos...', next:'c3_access_bad', pointsDelta:-30, isCorrect:false },
+      { text:'📞 Vou ligar agora para o Carlos confirmar', next:'c3_call_carlos', pointsDelta:40, isCorrect:true }
+    ]
+  },
+  c3_access_bad: {
+    id:'c3_access_bad', type:'consequence', bg:'vpn_fake', speaker:null, portrait:'scammer_email', portraitSide:'left',
+    isCorrect:false,
+    csqIcon:'💀', csqTitle:'COMPROMETIDO!',
+    csqText:'Pressão extrema é uma técnica de engenharia social clássica. Você foi manipulada. Suas credenciais foram roubadas.',
+    csqLesson:'<strong>Lição:</strong> Quanto mais urgência e pressão, mais suspeito deve parecer. Atacantes usam o medo de "desapontar o chefe" para contornar seu senso crítico. Sempre verifique por telefone.',
+    text:'', next:'c3_end', scenarioId:3
+  },
+  c3_call_carlos: {
+    id:'c3_call_carlos', type:'consequence', bg:'office', speaker:null, portrait:'colleague', portraitSide:'left',
+    isCorrect:true,
+    csqIcon:'🏆', csqTitle:'PERFEITO!',
+    csqText:'Você ligou para o Carlos pelo ramal corporativo. Ele confirma: não enviou nenhum email. Era um ataque! O CISO foi alertado e o domínio falso foi derrubado.',
+    csqLesson:'<strong>Melhor prática:</strong> Verificação fora-de-banda (out-of-band) = confirmar por um canal completamente diferente (ligação, pessoalmente). Isso torna ataques de spear phishing ineficazes.',
+    text:'', next:'c3_end', scenarioId:3
+  },
+  c3_report_ciso: {
+    id:'c3_report_ciso', type:'consequence', bg:'office', speaker:null, portrait:'expert', portraitSide:'left',
+    isCorrect:true,
+    csqIcon:'🛡️', csqTitle:'EXCELENTE!',
+    csqText:'Você reportou ao CISO imediatamente. O time de segurança identificou que outros 15 funcionários receberam o mesmo email. O ataque foi bloqueado antes de causar danos.',
+    csqLesson:'<strong>Boa prática:</strong> Reportar rapidamente permite resposta de incidente em tempo real. Em ataques direcionados, cada minuto conta. Você protegeu toda a empresa.',
+    text:'', next:'c3_end', scenarioId:3
+  },
+  c3_end: {
+    id:'c3_end', type:'end_scenario', bg:'office', speaker:'Treinador', portrait:'expert', portraitSide:'left',
+    text:'Cenário 3 concluído! Spear phishing é o mais perigoso por ser personalizado. Verificação fora-de-banda é sua melhor defesa.',
+    next:'finale', scenarioId:3
+  },
+
+  finale: {
+    id:'finale', type:'finale', bg:'office', speaker:null, portrait:null, portraitSide:null,
+    text:'', next:null, scenarioId:null
+  }
+};
+
+// ─── STATE ───────────────────────────────────────────────────────────────────
+const state = {
+  currentNodeId: 'intro',
+  score: 0,
+  scenarioScores: [0, 0, 0],
+  wrongChoices: [],
+  flags: new Set(),
+  startTime: null,
+  soundEnabled: true,
+  typewriterTimer: null,
+  typewriterDone: false
+};
+
+// ─── AUDIO ───────────────────────────────────────────────────────────────────
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+let audioCtx = null;
+
+function getAudioCtx() {
+  if (!audioCtx) audioCtx = new AudioCtx();
+  return audioCtx;
+}
+
+function playBeep(freq, dur, vol) {
+  if (!state.soundEnabled) return;
+  try {
+    const ctx = getAudioCtx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.frequency.value = freq;
+    osc.type = 'sine';
+    gain.gain.setValueAtTime(vol || 0.08, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + (dur || 0.1));
+    osc.start(ctx.currentTime);
+    osc.stop(ctx.currentTime + (dur || 0.1));
+  } catch(e) {}
+}
+
+function playContinue()  { playBeep(520, 0.08, 0.07); }
+function playCorrect()   { playBeep(660, 0.15, 0.1); setTimeout(()=>playBeep(880, 0.12, 0.08), 120); }
+function playWrong()     { playBeep(200, 0.2, 0.1); setTimeout(()=>playBeep(160, 0.2, 0.08), 180); }
+
+// ─── ENGINE ──────────────────────────────────────────────────────────────────
+function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
+
+function updateHUD() {
+  document.getElementById('hud-score').textContent = `⭐ ${state.score} pts`;
+  const nodeIds = Object.keys(STORY);
+  const idx = nodeIds.indexOf(state.currentNodeId);
+  const pct = Math.round((idx / (nodeIds.length - 1)) * 100);
+  document.getElementById('hud-progress-bar').style.width = pct + '%';
+
+  const node = STORY[state.currentNodeId];
+  const sc = node && node.scenarioId;
+  document.getElementById('hud-scenario').textContent = sc ? `Cenário ${sc}/3` : 'Introdução';
+}
+
+function setBG(key) {
+  const bg = document.getElementById('scene-bg');
+  const cfg = BG_STYLES[key];
+  if (!cfg) return;
+  bg.style.background = cfg.bg;
+  bg.innerHTML = cfg.extra || '';
+}
+
+function setPortrait(key, side) {
+  const el = document.getElementById('scene-character');
+  if (!key) { el.innerHTML = ''; el.className = ''; return; }
+  el.innerHTML = PORTRAITS[key] || '';
+  el.className = side === 'left' ? 'left' : side === 'right' ? 'right' : '';
+}
+
+function typewrite(el, text, onDone) {
+  if (state.typewriterTimer) clearTimeout(state.typewriterTimer);
+  state.typewriterDone = false;
+  el.textContent = '';
+  const chars = [...text];
+  let i = 0;
+  const continueBtn = document.getElementById('continue-btn');
+  continueBtn.style.display = 'none';
+
+  function next() {
+    if (i >= chars.length) {
+      state.typewriterDone = true;
+      continueBtn.style.display = 'flex';
+      if (onDone) onDone();
+      return;
+    }
+    el.textContent += chars[i++];
+    state.typewriterTimer = setTimeout(next, 28);
+  }
+
+  function skip() {
+    if (state.typewriterTimer) clearTimeout(state.typewriterTimer);
+    el.textContent = text;
+    state.typewriterDone = true;
+    continueBtn.style.display = 'flex';
+    if (onDone) onDone();
+  }
+
+  el.dataset.skipFn = null;
+  el._skipFn = skip;
+  next();
+}
+
+function render(nodeId) {
+  const node = STORY[nodeId];
+  if (!node) return;
+  state.currentNodeId = nodeId;
+  updateHUD();
+
+  // handle finale separately
+  if (node.type === 'finale') { endGame(); return; }
+
+  // BG + portrait
+  setBG(node.bg);
+  setPortrait(node.portrait, node.portraitSide);
+
+  // speaker
+  document.getElementById('speaker-name').textContent = node.speaker || '';
+
+  // subtext
+  const st = document.getElementById('subtext-hint');
+  st.textContent = node.subtext || '';
+  st.style.display = node.subtext ? 'block' : 'none';
+
+  // hide choices initially
+  const choicesArea = document.getElementById('choices-area');
+  choicesArea.style.display = 'none';
+  choicesArea.innerHTML = '';
+
+  // dialogue box visible
+  document.getElementById('vn-wrapper').style.display = 'flex';
+  document.getElementById('finale-screen').style.display = 'none';
+
+  const dtEl = document.getElementById('dialogue-text');
+
+  if (node.type === 'choice') {
+    typewrite(dtEl, node.text, () => {
+      renderChoices(node.choices);
+      document.getElementById('continue-btn').style.display = 'none';
+    });
+  } else {
+    typewrite(dtEl, node.text, null);
+  }
+}
+
+function renderChoices(choices) {
+  const area = document.getElementById('choices-area');
+  area.innerHTML = '';
+  choices.forEach((ch, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'choice-btn';
+    btn.innerHTML = `<span class="choice-icon">${i === 0 ? '①' : i === 1 ? '②' : '③'}</span> ${ch.text}`;
+    btn.addEventListener('click', () => handleChoice(ch));
+    area.appendChild(btn);
+  });
+  area.style.display = 'flex';
+  playContinue();
+}
+
+function handleChoice(choice) {
+  // disable all choice buttons
+  document.querySelectorAll('.choice-btn').forEach(b => {
+    b.disabled = true;
+    b.style.opacity = '0.5';
+  });
+
+  if (choice.pointsDelta) {
+    const delta = choice.pointsDelta;
+    state.score = clamp(state.score + delta, 0, 300);
+    const sc = STORY[choice.next] && STORY[choice.next].scenarioId;
+    if (sc) state.scenarioScores[sc - 1] = clamp(state.scenarioScores[sc - 1] + delta, 0, 150);
+    updateHUD();
+  }
+
+  const nextNode = STORY[choice.next];
+  if (!choice.isCorrect && nextNode && nextNode.type === 'consequence') {
+    playWrong();
+    state.wrongChoices.push({ nodeId: choice.next, lesson: nextNode.csqLesson || '' });
+    showConsequenceFlash(nextNode, false, () => goTo(nextNode.next || choice.next));
+  } else if (choice.isCorrect && nextNode && nextNode.type === 'consequence') {
+    playCorrect();
+    showConsequenceFlash(nextNode, true, () => goTo(nextNode.next || choice.next));
+  } else {
+    playContinue();
+    goTo(choice.next);
+  }
+}
+
+function showConsequenceFlash(node, isOk, callback) {
+  const overlay = document.getElementById('consequence-overlay');
+  const card = document.getElementById('consequence-card');
+  document.getElementById('csq-icon').textContent = node.csqIcon || (isOk ? '✅' : '❌');
+  document.getElementById('csq-title').textContent = node.csqTitle || '';
+  document.getElementById('csq-text').textContent = node.csqText || '';
+  document.getElementById('csq-lesson').innerHTML = node.csqLesson || '';
+
+  card.className = 'consequence-card ' + (isOk ? 'ok' : 'bad');
+  overlay.classList.add('visible');
+
+  let dismissed = false;
+  let autoTimer;
+
+  const dismiss = () => {
+    if (dismissed) return;
+    dismissed = true;
+    clearTimeout(autoTimer);
+    overlay.classList.remove('visible');
+    overlay.removeEventListener('click', dismiss);
+    if (callback) callback();
+  };
+
+  setTimeout(() => {
+    overlay.addEventListener('click', dismiss);
+  }, 800);
+
+  autoTimer = setTimeout(dismiss, 4500);
+}
+
+function goTo(nodeId) {
+  if (!nodeId) return;
+  const node = STORY[nodeId];
+  if (!node) return;
+
+  // apply pointsDelta on arrival for non-choice nodes
+  if (node.pointsDelta) {
+    state.score = clamp(state.score + node.pointsDelta, 0, 300);
+    if (node.scenarioId) state.scenarioScores[node.scenarioId - 1] = clamp(state.scenarioScores[node.scenarioId - 1] + node.pointsDelta, 0, 150);
+  }
+
+  render(nodeId);
+}
+
+// Click on dialogue box to skip or advance
+document.getElementById('dialogue-box').addEventListener('click', () => {
+  const dtEl = document.getElementById('dialogue-text');
+  if (!state.typewriterDone && dtEl._skipFn) {
+    dtEl._skipFn();
+  } else if (state.typewriterDone) {
+    const node = STORY[state.currentNodeId];
+    if (node && node.type !== 'choice' && node.next) {
+      playContinue();
+      goTo(node.next);
+    }
+  }
+});
+
+// Space key to advance
+document.addEventListener('keydown', (e) => {
+  if (e.code === 'Space' || e.code === 'Enter') {
+    const dtEl = document.getElementById('dialogue-text');
+    if (!state.typewriterDone && dtEl._skipFn) {
+      e.preventDefault();
+      dtEl._skipFn();
+    } else if (state.typewriterDone) {
+      const node = STORY[state.currentNodeId];
+      if (node && node.type !== 'choice' && node.next) {
+        e.preventDefault();
+        playContinue();
+        goTo(node.next);
+      }
+    }
+  }
+});
+
+// ─── FINALE ──────────────────────────────────────────────────────────────────
+function getRank(score) {
+  if (score >= 280) return { icon:'🏆', label:'ANTI-PHISHING EXPERT', color:'var(--accent)', cls:'expert' };
+  if (score >= 240) return { icon:'⚡', label:'Especialista',         color:'var(--accent)', cls:'' };
+  if (score >= 180) return { icon:'🔒', label:'Defensor',             color:'var(--ink)',    cls:'' };
+  if (score >= 100) return { icon:'🛡',  label:'Aprendiz',             color:'var(--warning)',cls:'' };
+  return               { icon:'🎯', label:'Alvo Fácil',             color:'var(--danger)', cls:'' };
+}
+
+function endGame() {
+  document.getElementById('vn-wrapper').style.display = 'none';
+  document.getElementById('choices-area').style.display = 'none';
+  const finale = document.getElementById('finale-screen');
+  finale.style.display = 'block';
+
+  const rank = getRank(state.score);
+  const rankEl = document.getElementById('finale-rank');
+  rankEl.textContent = `${rank.icon} ${rank.label}`;
+  rankEl.style.color = rank.color;
+  rankEl.className = 'finale-rank ' + rank.cls;
+
+  document.getElementById('finale-score-num').textContent = state.score;
+
+  // Breakdown
+  const breakdownEl = document.getElementById('finale-breakdown');
+  const scNames = ['Email Phishing', 'Smishing', 'Spear Phishing'];
+  breakdownEl.innerHTML = scNames.map((n, i) =>
+    `<div class="scenario-box">
+      <div class="scenario-box-title">Cenário ${i+1}<br>${n}</div>
+      <div class="scenario-box-score">${Math.max(0, state.scenarioScores[i])}</div>
+    </div>`
+  ).join('');
+
+  // Errors
+  const errSection = document.getElementById('finale-errors-section');
+  const errList = document.getElementById('finale-errors-list');
+  if (state.wrongChoices.length === 0) {
+    errSection.innerHTML = '<div class="finale-all-correct">✨ Perfeito! Você não cometeu nenhum erro crítico!</div>';
+  } else {
+    errList.innerHTML = state.wrongChoices.map(w =>
+      `<div class="finale-error-item"><strong>⚠️ Ponto de Atenção</strong>${w.lesson}</div>`
+    ).join('');
+  }
+
+  // Sound flourish
+  if (state.score >= 240) {
+    setTimeout(() => { playBeep(660,0.1); setTimeout(()=>playBeep(880,0.1), 150); setTimeout(()=>playBeep(1100,0.15), 300); }, 400);
+  }
+}
+
+// Restart
+document.getElementById('restartBtn').addEventListener('click', () => {
+  state.score = 0;
+  state.scenarioScores = [0, 0, 0];
+  state.wrongChoices = [];
+  state.flags.clear();
+  state.typewriterDone = false;
+  state.startTime = Date.now();
+
+  document.getElementById('finale-screen').style.display = 'none';
+  document.getElementById('vn-wrapper').style.display = 'flex';
+  document.getElementById('hud-progress-bar').style.width = '0%';
+  goTo('intro');
+});
+
+// ─── SOUND TOGGLE ─────────────────────────────────────────────────────────────
+const soundBtn = document.getElementById('soundToggle');
+const soundKey = 'vn_sound';
+state.soundEnabled = localStorage.getItem(soundKey) !== 'off';
+soundBtn.textContent = state.soundEnabled ? '🔊' : '🔇';
+
+soundBtn.addEventListener('click', () => {
+  state.soundEnabled = !state.soundEnabled;
+  soundBtn.textContent = state.soundEnabled ? '🔊' : '🔇';
+  localStorage.setItem(soundKey, state.soundEnabled ? 'on' : 'off');
+});
+
+// ─── START ───────────────────────────────────────────────────────────────────
+state.startTime = Date.now();
+goTo('intro');
+</script>
+</body>
+</html>

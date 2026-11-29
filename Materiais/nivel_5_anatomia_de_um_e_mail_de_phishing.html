@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Nível 5 - Anatomia de um E-mail de Phishing</title>
+  <meta name="description" content="Página gamificada: Anatomia de um e-mail de phishing - partes, sinais observáveis e validação segura." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Press+Start+2P&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#1a1a1a; --panel:#121932; --panel-2:#0f1530; --accent:#64ffda; --accent-2:#00e5a8;
+      --ink:#e6f1ff; --muted:#90a3bf; --danger:#ff6b6b; --ok:#7CFC00; --warning:#ffd166;
+    }
+    *{box-sizing:border-box} html,body{height:100%}
+    body{
+      margin:0; color:var(--ink); background:var(--bg);
+      font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background-image:
+        radial-gradient(ellipse at 20% 0%, rgba(100,255,218,.05) 0 60%, transparent 60%),
+        radial-gradient(ellipse at 120% 10%, rgba(0,229,168,.05) 0 60%, transparent 60%),
+        linear-gradient(90deg, rgba(255,255,255,.02) 1px, transparent 1px),
+        linear-gradient(0deg, rgba(255,255,255,.02) 1px, transparent 1px);
+      background-size:auto, auto, 32px 32px, 32px 32px;
+    }
+    .wrap{display:grid; grid-template-columns:280px 1fr; gap:24px; max-width:1200px; margin:0 auto; padding:24px;}
+    @media(max-width:900px){.wrap{grid-template-columns:1fr;} .toc{position:static;}}
+
+    .pixel-card{background:linear-gradient(180deg,var(--panel) 0%,var(--panel-2) 100%);
+      border:4px solid #1f2a4a; border-radius:18px; box-shadow:0 0 0 3px #0c132a,0 10px 24px rgba(0,0,0,.45); padding:20px;}
+    .pixel-title{font-family:'Press Start 2P',system-ui; letter-spacing:.5px;}
+    header.hero{padding:28px 24px 0; max-width:1200px; margin:0 auto;}
+    .badge{display:inline-flex; gap:8px; align-items:center; font-size:12px; color:#0a1733; background:var(--accent);
+      padding:8px 10px; border-radius:12px; font-weight:700; box-shadow:0 3px 0 #0fd1a4;}
+    .title{font-family:'Press Start 2P',system-ui; font-size:clamp(22px,3vw,40px); line-height:1.2; margin:16px 0 8px;}
+    .subtitle{color:var(--muted); margin:0 0 8px; font-size:15px;}
+    .xp{font-size:12px; color:var(--accent); text-transform:uppercase; letter-spacing:.12em;}
+
+    .toc{position:sticky; top:16px; height:fit-content;}
+    .toc h3{margin:0 0 12px; font-size:13px; text-transform:uppercase; letter-spacing:.14em; color:var(--muted);}
+    .toc a{display:block; color:var(--ink); text-decoration:none; padding:10px 12px; border-radius:12px; font-size:14px;}
+    .toc a:hover{background:#1b2447;}
+
+    section h2{font-family:'Press Start 2P',system-ui; font-size:18px; letter-spacing:.04em; margin:0 0 12px;}
+    section p{color:#d7e3ff; line-height:1.7; margin:0 0 12px;}
+    ul{margin:0 0 12px 18px;}
+
+    .grid{display:grid; grid-template-columns:repeat(2,1fr); gap:16px;}
+    @media(max-width:900px){.grid{grid-template-columns:1fr;}}
+
+    .chip{display:inline-flex; gap:6px; align-items:center; padding:6px 10px; background:#0f2240; border:1px solid #243458;
+      color:#b5c8ff; border-radius:999px; font-size:12px;}
+    .check{display:inline-block; width:10px; height:10px; background:var(--ok); box-shadow:0 0 0 3px #0a1733 inset;}
+    .indicator{background:rgba(255,255,255,.04); padding:10px; border-radius:10px; border:1px solid rgba(255,255,255,.03);}
+    .kbd{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
+      background:#0e1834; border:1px solid #23335b; padding:2px 6px; border-radius:6px;}
+
+    footer{text-align:center; color:var(--muted); padding:40px 0 60px;}
+    .mt24{margin-top:24px;} .mt32{margin-top:32px;} .sep{height:1px; background:#1b2c52; margin:16px 0; opacity:.7;}
+    .small{font-size:12px;} .muted{color:var(--muted);} 
+    .btn-next{display:inline-flex; align-items:center; gap:10px; font-family:'Press Start 2P',system-ui;
+      font-size:13px; color:#0a1733; background:var(--accent); text-decoration:none;
+      padding:14px 24px; border-radius:14px; border:none; cursor:pointer;
+      box-shadow:0 4px 0 #0fd1a4, 0 8px 24px rgba(100,255,218,.18);
+      transition:transform .1s, box-shadow .1s;}
+    .btn-next:hover{transform:translateY(-2px); box-shadow:0 6px 0 #0fd1a4, 0 12px 28px rgba(100,255,218,.25);}
+    .btn-next:active{transform:translateY(2px); box-shadow:0 2px 0 #0fd1a4;}
+    .btn-wrap{display:flex; flex-direction:column; align-items:flex-end; margin-top:24px;}
+
+    .btn-new-tab-hint{text-align:right; font-size:11px; color:var(--muted); margin:6px 0 0; opacity:.8;}
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <span class="badge">🎮 Nível 5 · Phishing</span>
+    <h1 class="title">Anatomia de um E-mail de Phishing</h1>
+    <p class="subtitle">Aprenda a examinar, parte por parte, um e-mail suspeito para reconhecer sinais de fraude antes de clicar, responder ou baixar arquivos.</p>
+    <div class="xp">Objetivo: reconhecer sinais visuais e técnicos essenciais antes de agir</div>
+  </header>
+
+  <main class="wrap">
+    <aside class="toc pixel-card">
+      <h3 class="pixel-title">Mapa da Fase</h3>
+      <nav>
+        <a href="#visao">1. Visão Geral</a>
+        <a href="#remetente">2. Remetente</a>
+        <a href="#assunto">3. Assunto</a>
+        <a href="#corpo">4. Corpo da Mensagem</a>
+        <a href="#links">5. Links e Botões</a>
+        <a href="#anexos">6. Anexos</a>
+        <a href="#checagem">7. Checklist de Verificação</a>
+        <a href="#fontes">8. Fontes</a>
+      </nav>
+    </aside>
+
+    <div class="content">
+      <section id="visao" class="pixel-card">
+        <h2>1) Visão Geral</h2>
+        <p>
+          Um e-mail de phishing é construído para parecer confiável, familiar ou urgente. Em vez de depender apenas de um elemento isolado, o golpe costuma combinar remetente convincente, assunto apelativo, texto persuasivo, link enganoso e, em alguns casos, anexos maliciosos. A análise segura, portanto, exige observar o conjunto da mensagem e não apenas sua aparência superficial.
+        </p>
+        <p>
+          Nesta fase, o objetivo não é formar um especialista em correio eletrônico, mas desenvolver um roteiro prático de leitura crítica. Ao separar o e-mail em partes, fica mais fácil identificar inconsistências, reconhecer padrões comuns de fraude e interromper o golpe antes da etapa de clique, download ou envio de credenciais.
+        </p>
+      </section>
+
+      <section id="remetente" class="pixel-card mt24">
+        <h2>2) Remetente</h2>
+        <p>
+          O campo de remetente é uma das primeiras camadas de persuasão do phishing. O nome exibido pode sugerir legitimidade, como “Suporte”, “Financeiro”, “Banco” ou “Equipe de Segurança”, mesmo quando o endereço real não pertence à instituição mencionada.
+        </p>
+        <ul>
+          <li>O nome visível pode ser legítimo, mas o endereço completo revelar fraude.</li>
+          <li>Domínios visualmente parecidos exploram distração, como <span class="kbd">@empersa.com</span> ou <span class="kbd">@gmaiI.com</span>.</li>
+          <li>Mensagens corporativas enviadas por provedores genéricos merecem verificação adicional.</li>
+        </ul>
+        <div class="indicator">🚩 O procedimento mais seguro é conferir o endereço completo do remetente, e não confiar apenas no nome exibido.</div>
+      </section>
+
+      <section id="assunto" class="pixel-card mt24">
+        <h2>3) Assunto</h2>
+        <p>
+          O assunto costuma ser formulado para provocar reação imediata. Em muitos casos, ele explora urgência, medo de perda, cobrança inesperada ou suposta falha de segurança, reduzindo o tempo de reflexão do destinatário.
+        </p>
+        <ul>
+          <li>“Ação imediata necessária”.</li>
+          <li>“Problema de segurança na sua conta”.</li>
+          <li>“Fatura pendente” ou “pagamento recusado”.</li>
+          <li>“Documento compartilhado” ou “arquivo importante”.</li>
+        </ul>
+        <div class="chip">🚩 Assunto alarmista ou excessivamente urgente merece pausa e verificação.</div>
+      </section>
+
+      <section id="corpo" class="pixel-card mt24">
+        <h2>4) Corpo da Mensagem</h2>
+        <div class="grid">
+          <div>
+            <p>
+              O corpo da mensagem tenta sustentar o pretexto iniciado no remetente e no assunto. O texto pode ser curto e direto, para apressar a ação, ou detalhado e formal, para transmitir autoridade. Em ambos os casos, o foco é induzir a vítima a executar uma tarefa específica.
+            </p>
+            <ul>
+              <li>Saudações genéricas, como “Prezado cliente”, “Usuário” ou “Caro colaborador”.</li>
+              <li>Erros de idioma, formatação inconsistente ou tradução automática.</li>
+              <li>Pedido de ação incomum: clicar, responder com dados, baixar arquivo ou validar conta.</li>
+              <li>Tom que combina urgência com ameaça, benefício ou promessa de regularização.</li>
+            </ul>
+          </div>
+          <div class="indicator">
+            <p class="small">Organizações legítimas normalmente não solicitam senhas, códigos de autenticação multifator ou dados sensíveis completos por e-mail.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="links" class="pixel-card mt24">
+        <h2>5) Links e Botões</h2>
+        <p>
+          Links e botões concentram a principal ação esperada pelo atacante. Em muitos golpes, o texto exibido parece legítimo, mas o endereço real leva a páginas falsas, formulários de coleta de credenciais ou arquivos maliciosos.
+        </p>
+        <ul>
+          <li>O texto do link pode não corresponder ao destino verdadeiro.</li>
+          <li>URLs encurtadas ou endereços longos com parâmetros estranhos dificultam a verificação.</li>
+          <li>Páginas de login falsas tentam reproduzir identidade visual para capturar usuário e senha.</li>
+          <li>Botões como “regularizar”, “abrir documento” ou “confirmar agora” são comuns em pretextos de phishing.</li>
+        </ul>
+        <div class="indicator">
+          <p class="small">Antes de clicar, passe o cursor sobre o link para visualizar o destino. Em caso de dúvida, acesse o serviço digitando manualmente o endereço oficial no navegador ou usando o aplicativo legítimo.</p>
+        </div>
+      </section>
+
+      <section id="anexos" class="pixel-card mt24">
+        <h2>6) Anexos</h2>
+        <p>
+          Anexos são frequentemente usados para entregar arquivos maliciosos, páginas HTML fraudulentas ou documentos que tentam induzir a vítima a habilitar recursos inseguros. O risco aumenta quando o arquivo é inesperado ou incoerente com o contexto da mensagem.
+        </p>
+        <ul>
+          <li>Arquivos inesperados, especialmente formatos compactados ou imagens de disco, como ZIP, ISO e IMG.</li>
+          <li>Documentos que pedem para “habilitar conteúdo”, “ativar edição” ou “autorizar macros”.</li>
+          <li>Nomes genéricos ou apelativos, como <span class="kbd">Invoice_2025.pdf</span>, <span class="kbd">Comprovante.html</span> ou <span class="kbd">Atualizacao.zip</span>.</li>
+        </ul>
+        <div class="chip">⚠️ Anexo inesperado ou fora de contexto deve ser tratado como sinal de alto risco.</div>
+      </section>
+
+      <section id="checagem" class="pixel-card mt24">
+        <h2>7) Checklist de Verificação</h2>
+        <p>
+          Antes de interagir com qualquer mensagem suspeita, vale percorrer um roteiro simples de validação. O objetivo do checklist é desacelerar a resposta impulsiva e transformar a análise em hábito.
+        </p>
+        <ul>
+          <li> Conferi o domínio completo do remetente?</li>
+          <li> O pedido faz sentido no contexto e no canal usado?</li>
+          <li> Há urgência artificial, ameaça ou pressão emocional?</li>
+          <li> O link aponta claramente para o destino oficial?</li>
+          <li> O anexo era esperado e compatível com a situação?</li>
+          <li> Posso confirmar a solicitação por outro canal confiável?</li>
+        </ul>
+        <p class="muted small">Se uma dessas verificações falhar, o procedimento mais seguro é interromper a ação e confirmar a solicitação por meio oficial.</p>
+      </section>
+
+      <section id="fontes" class="pixel-card mt24">
+        <h2>8) Fontes</h2>
+        <p>Referências reais e verificáveis utilizadas para sustentar os conceitos desta página:</p>
+        <ul>
+          <li>NIST CSRC. <em>Glossary: Phishing</em>.</li>
+          <li>NIST. <em>Phishing</em> (Small Business Cybersecurity Corner).</li>
+          <li>CISA. <em>Phishing Guidance: Stopping the Attack Cycle at Phase One</em>.</li>
+          <li>CERT.br. <em>Cartilha de Segurança para Internet: Phishing e Outros Golpes</em>.</li>
+          <li>NIST SP 800-177 Rev. 1. <em>Trustworthy Email</em>.</li>
+        </ul>
+      </section>
+
+      <footer class="mt32">
+        <div class="btn-wrap">
+          <button class="btn-next" onclick="window.top.location.href='https://sophia.ct.utfpr.edu.br/mod/lesson/view.php?id=2065'">Concluir Nível ▶</button>
+        <p class="btn-new-tab-hint">↙ Abre na guia atual</p>
+        </div>
+      </footer>
+    </div>
+  </main>
+</body>
+</html>

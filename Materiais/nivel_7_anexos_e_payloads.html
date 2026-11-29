@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Nível 7 — Anexos e Payloads</title>
+  <meta name="description" content="Página gamificada: anexos maliciosos e payloads — formatos usados em campanhas de phishing, formas de execução e medidas de prevenção." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Press+Start+2P&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#1a1a1a; --panel:#121932; --panel-2:#0f1530; --accent:#64ffda; --accent-2:#00e5a8;
+      --ink:#e6f1ff; --muted:#90a3bf; --danger:#ff6b6b; --ok:#7CFC00; --warning:#ffd166;
+    }
+    *{box-sizing:border-box} html,body{height:100%}
+    body{
+      margin:0; color:var(--ink); background:var(--bg);
+      font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background-image:
+        radial-gradient(ellipse at 20% 0%, rgba(100,255,218,.05) 0 60%, transparent 60%),
+        radial-gradient(ellipse at 120% 10%, rgba(0,229,168,.05) 0 60%, transparent 60%),
+        linear-gradient(90deg, rgba(255,255,255,.02) 1px, transparent 1px),
+        linear-gradient(0deg, rgba(255,255,255,.02) 1px, transparent 1px);
+      background-size:auto, auto, 32px 32px, 32px 32px;
+    }
+    .wrap{display:grid; grid-template-columns:280px 1fr; gap:24px; max-width:1200px; margin:0 auto; padding:24px;}
+    @media(max-width:900px){.wrap{grid-template-columns:1fr;} .toc{position:static;}}
+
+    .pixel-card{background:linear-gradient(180deg,var(--panel) 0%,var(--panel-2) 100%);
+      border:4px solid #1f2a4a; border-radius:18px; box-shadow:0 0 0 3px #0c132a,0 10px 24px rgba(0,0,0,.45); padding:20px;}
+    .pixel-title{font-family:'Press Start 2P',system-ui; letter-spacing:.5px;}
+    header.hero{padding:28px 24px 0; max-width:1200px; margin:0 auto;}
+    .badge{display:inline-flex; gap:8px; align-items:center; font-size:12px; color:#0a1733; background:var(--accent);
+      padding:8px 10px; border-radius:12px; font-weight:700; box-shadow:0 3px 0 #0fd1a4;}
+    .title{font-family:'Press Start 2P',system-ui; font-size:clamp(22px,3vw,40px); line-height:1.2; margin:16px 0 8px;}
+    .subtitle{color:var(--muted); margin:0 0 8px; font-size:15px;}
+    .xp{font-size:12px; color:var(--accent); text-transform:uppercase; letter-spacing:.12em;}
+
+    .toc{position:sticky; top:16px; height:fit-content;}
+    .toc h3{margin:0 0 12px; font-size:13px; text-transform:uppercase; letter-spacing:.14em; color:var(--muted);}
+    .toc a{display:block; color:var(--ink); text-decoration:none; padding:10px 12px; border-radius:12px; font-size:14px;}
+    .toc a:hover{background:#1b2447;}
+
+    section h2{font-family:'Press Start 2P',system-ui; font-size:18px; letter-spacing:.04em; margin:0 0 12px;}
+    section p{color:#d7e3ff; line-height:1.7; margin:0 0 12px;}
+    ul{margin:0 0 12px 18px;}
+
+    .grid{display:grid; grid-template-columns:repeat(2,1fr); gap:16px;}
+    @media(max-width:900px){.grid{grid-template-columns:1fr;}}
+
+    .chip{display:inline-flex; gap:6px; align-items:center; padding:6px 10px; background:#0f2240; border:1px solid #243458;
+      color:#b5c8ff; border-radius:999px; font-size:12px;}
+    .check{display:inline-block; width:10px; height:10px; background:var(--ok); box-shadow:0 0 0 3px #0a1733 inset;}
+    .indicator{background:rgba(255,255,255,.04); padding:10px; border-radius:10px; border:1px solid rgba(255,255,255,.03);}
+    .kbd{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
+      background:#0e1834; border:1px solid #23335b; padding:2px 6px; border-radius:6px;}
+
+    footer{text-align:center; color:var(--muted); padding:40px 0 60px;}
+    .mt24{margin-top:24px;} .mt32{margin-top:32px;} .sep{height:1px; background:#1b2c52; margin:16px 0; opacity:.7;}
+    .small{font-size:12px;} .muted{color:var(--muted);} 
+    .btn-next{display:inline-flex; align-items:center; gap:10px; font-family:'Press Start 2P',system-ui;
+      font-size:13px; color:#0a1733; background:var(--accent); text-decoration:none;
+      padding:14px 24px; border-radius:14px; border:none; cursor:pointer;
+      box-shadow:0 4px 0 #0fd1a4, 0 8px 24px rgba(100,255,218,.18);
+      transition:transform .1s, box-shadow .1s;}
+    .btn-next:hover{transform:translateY(-2px); box-shadow:0 6px 0 #0fd1a4, 0 12px 28px rgba(100,255,218,.25);}
+    .btn-next:active{transform:translateY(2px); box-shadow:0 2px 0 #0fd1a4;}
+    .btn-wrap{display:flex; flex-direction:column; align-items:flex-end; margin-top:24px;}
+
+    .btn-new-tab-hint{text-align:right; font-size:11px; color:var(--muted); margin:6px 0 0; opacity:.8;}
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <span class="badge">🎮 Nível 7 · Phishing</span>
+    <h1 class="title">Anexos e Payloads</h1>
+    <p class="subtitle">Compreenda como anexos maliciosos são usados em campanhas de phishing, quais formatos exigem mais cautela e por que a abertura de um arquivo pode iniciar uma cadeia de comprometimento.</p>
+    <div class="xp">Objetivo: reconhecer anexos de risco, entender o papel do payload e adotar verificação segura antes da abertura</div>
+  </header>
+
+  <main class="wrap">
+    <aside class="toc pixel-card">
+      <h3 class="pixel-title">Mapa da Fase</h3>
+      <nav>
+        <a href="#visao">1. Visão Geral</a>
+        <a href="#anexos">2. Tipos de Anexos Maliciosos</a>
+        <a href="#payloads">3. O que é um Payload?</a>
+        <a href="#execucao">4. Técnicas de Execução</a>
+        <a href="#exemplos">5. Exemplos Comuns</a>
+        <a href="#prevencao">6. Prevenção e Boas Práticas</a>
+        <a href="#fontes">7. Fontes</a>
+      </nav>
+    </aside>
+
+    <div class="content">
+      <section id="visao" class="pixel-card">
+        <h2>1) Visão Geral</h2>
+        <p>
+          Anexos maliciosos continuam entre os vetores mais utilizados em campanhas de phishing. Em vez de solicitar apenas um clique em link, o atacante induz a vítima a abrir um arquivo que parece rotineiro, como uma nota fiscal, um comprovante, um currículo ou um documento interno. A partir desse gesto, pode ocorrer execução de código, abertura de página falsa, instalação de software malicioso ou download de cargas adicionais.
+        </p>
+        <p>
+          Nesta fase, o ponto central não é aprender a manipular arquivos, mas compreender por que determinados formatos exigem cautela e quais sinais ajudam a interromper a cadeia de ataque antes da execução.
+        </p>
+        <div class="chip">🎯 Regra de ouro: anexo inesperado, fora de contexto ou pressionando por urgência deve ser tratado como suspeito.</div>
+      </section>
+
+      <section id="anexos" class="pixel-card mt24">
+        <h2>2) Tipos de Anexos Maliciosos</h2>
+        <p>
+          Atacantes costumam escolher formatos que parecem comuns no cotidiano profissional ou acadêmico. O objetivo é reduzir a desconfiança inicial e aumentar a chance de abertura.
+        </p>
+        <ul>
+          <li><strong>Documentos do Office:</strong> arquivos de Word ou Excel podem conter macros ou instruções para habilitar conteúdo.</li>
+          <li><strong>PDFs:</strong> podem trazer links embutidos, instruções enganosas ou redirecionar a páginas falsas.</li>
+          <li><strong>Arquivos compactados:</strong> formatos como <span class="kbd">.zip</span> e <span class="kbd">.rar</span> ocultam o conteúdo real e podem dificultar a inspeção automática.</li>
+          <li><strong>Imagens de disco:</strong> formatos como <span class="kbd">.iso</span> e <span class="kbd">.img</span> podem transportar atalhos, scripts ou executáveis.</li>
+          <li><strong>Arquivos HTML:</strong> podem abrir localmente uma interface de login falsa para coleta de credenciais.</li>
+          <li><strong>Executáveis disfarçados:</strong> extensões como <span class="kbd">.exe</span>, <span class="kbd">.msi</span> e <span class="kbd">.scr</span> podem ser apresentados com nomes que simulam documentos legítimos.</li>
+        </ul>
+        <div class="indicator"><p class="small">A aparência do arquivo não basta. O contexto do envio, o remetente e a coerência do pedido são tão importantes quanto a extensão.</p></div>
+      </section>
+
+      <section id="payloads" class="pixel-card mt24">
+        <h2>3) O que é um Payload?</h2>
+        <p>
+          Em segurança, <em>payload</em> é a carga entregue ou ativada no decorrer de um ataque. Em campanhas baseadas em anexo, ela pode estar diretamente no arquivo ou ser baixada depois da interação inicial do usuário. Em termos educacionais, interessa entender o efeito da carga, e não sua construção técnica.
+        </p>
+        <ul>
+          <li>Instalar malware, como trojans, spyware ou ransomware.</li>
+          <li>Roubar credenciais, cookies de sessão ou outros dados sensíveis.</li>
+          <li>Estabelecer persistência para manter acesso ao sistema comprometido.</li>
+          <li>Baixar componentes adicionais em uma segunda etapa do ataque.</li>
+        </ul>
+        <p class="muted small">Abrir um anexo suspeito nem sempre produz um efeito visível imediato. Em muitos casos, a atividade maliciosa começa silenciosamente em segundo plano.</p>
+      </section>
+
+      <section id="execucao" class="pixel-card mt24">
+        <h2>4) Técnicas de Execução</h2>
+        <div class="grid">
+          <div>
+            <ul>
+              <li><strong>Macros:</strong> o arquivo solicita que o usuário habilite edição ou conteúdo ativo para liberar a execução.</li>
+              <li><strong>Dupla extensão:</strong> nomes como <span class="kbd">relatorio.pdf.exe</span> tentam mascarar que o arquivo é executável.</li>
+              <li><strong>Atalhos e scripts:</strong> links e scripts podem acionar ferramentas legítimas do sistema para iniciar o ataque.</li>
+              <li><strong>Download secundário:</strong> o anexo atua como etapa inicial e busca a carga principal na internet.</li>
+            </ul>
+          </div>
+          <div class="indicator">
+            <p class="small">Em muitos ataques, a execução depende de uma ação simples do usuário, como abrir o arquivo, permitir conteúdo ativo ou ignorar um aviso de segurança.</p>
+          </div>
+        </div>
+        <p>
+          Esse mecanismo se relaciona ao que o MITRE ATT&amp;CK descreve como <em>spearphishing attachment</em> e <em>user execution</em>: o arquivo chega por mensagem e o atacante depende da interação da vítima para obter execução no ambiente alvo.
+        </p>
+      </section>
+
+      <section id="exemplos" class="pixel-card mt24">
+        <h2>5) Exemplos Comuns</h2>
+        <ul>
+          <li><strong>“Nota fiscal” ou “boleto”</strong> enviado fora do contexto esperado, acompanhado de pedido de urgência.</li>
+          <li><strong>Arquivo compactado protegido por senha</strong> com justificativa de “segurança”, dificultando inspeção automática.</li>
+          <li><strong>Anexo HTML</strong> que abre localmente uma página de login falsa para coletar credenciais.</li>
+          <li><strong>Imagem de disco</strong> contendo atalhos ou arquivos executáveis apresentados como documentos.</li>
+          <li><strong>Documento com instrução para habilitar macros</strong> sob o pretexto de liberar visualização do conteúdo.</li>
+        </ul>
+        <div class="chip">🚩 Quanto mais o arquivo exigir que você ignore sinais de segurança, maior tende a ser o risco.</div>
+      </section>
+
+      <section id="prevencao" class="pixel-card mt24">
+        <h2>6) Prevenção e Boas Práticas</h2>
+        <p>
+          A melhor defesa combina comportamento seguro e controles técnicos. O usuário reduz bastante o risco quando interrompe a cadeia de execução antes da abertura ou validação do arquivo.
+        </p>
+        <ul>
+          <li> Não abra anexos inesperados, mesmo quando parecem vir de contatos conhecidos.</li>
+          <li> Verifique se o envio faz sentido no contexto da relação com o remetente.</li>
+          <li> Evite habilitar macros, conteúdo ativo ou permissões adicionais sem validação segura.</li>
+          <li> Confirme o envio por outro canal quando o arquivo envolver pagamento, credenciais, dados sensíveis ou urgência incomum.</li>
+          <li> Em ambiente corporativo, utilize antimalware, EDR, filtragem de e-mail e sandbox para inspeção de anexos.</li>
+          <li> Bloqueie ou restrinja extensões de maior risco conforme a política da organização.</li>
+        </ul>
+      </section>
+
+      <section id="fontes" class="pixel-card mt24">
+        <h2>Fontes</h2>
+        <ul>
+          <li>NIST. Glossary — <em>Malware</em>, <em>Phishing</em> e termos correlatos.</li>
+          <li>CISA. <em>Counter-Phishing Recommendations for Federal Agencies</em>.</li>
+          <li>CISA. <em>Cybersecurity Performance Goals</em> — controles contra spearphishing attachment e execução de arquivo malicioso.</li>
+          <li>CERT.br. Cartilha de Segurança para Internet — fascículos sobre códigos maliciosos e phishing.</li>
+          <li>MITRE ATT&amp;CK. Técnicas <em>Spearphishing Attachment</em> (T1566.001) e <em>User Execution: Malicious File</em> (T1204.002).</li>
+          <li>Microsoft. <em>Macros from the internet are blocked by default in Office</em>.</li>
+        </ul>
+      </section>
+
+      <footer class="mt32">
+        <div class="btn-wrap">
+          <button class="btn-next" onclick="window.top.location.href='https://sophia.ct.utfpr.edu.br/mod/lesson/view.php?id=2067'">Concluir Nível ▶</button>
+        <p class="btn-new-tab-hint">↙ Abre na guia atual</p>
+        </div>
+      </footer>
+    </div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,1513 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Jogo - Phishing em Emails</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Press+Start+2P&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #1a1a1a;
+      --panel: #121932;
+      --panel-2: #0f1530;
+      --accent: #64ffda;
+      --accent-2: #00e5a8;
+      --ink: #e6f1ff;
+      --muted: #90a3bf;
+      --danger: #ff6b6b;
+      --ok: #7CFC00;
+      --warning: #ffd166;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 20px 12px 40px;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      min-height: 100vh;
+      background-image:
+        radial-gradient(ellipse at 20% 0%, rgba(100,255,218,.05) 0 60%, transparent 60%),
+        radial-gradient(ellipse at 120% 10%, rgba(0,229,168,.05) 0 60%, transparent 60%),
+        linear-gradient(90deg, rgba(255,255,255,.02) 1px, transparent 1px),
+        linear-gradient(0deg, rgba(255,255,255,.02) 1px, transparent 1px);
+      background-size: auto, auto, 32px 32px, 32px 32px;
+    }
+
+    .game-header {
+      max-width: 980px;
+      width: 100%;
+      padding: 0 0 12px;
+    }
+
+    .badge {
+      display: inline-flex;
+      gap: 8px;
+      align-items: center;
+      font-size: 12px;
+      color: #0a1733;
+      background: var(--accent);
+      padding: 8px 10px;
+      border-radius: 12px;
+      font-weight: 700;
+      box-shadow: 0 3px 0 #0fd1a4;
+    }
+
+    .container {
+      background: linear-gradient(180deg, var(--panel) 0%, var(--panel-2) 100%);
+      border: 4px solid #1f2a4a;
+      border-radius: 18px;
+      box-shadow: 0 0 0 3px #0c132a, 0 10px 24px rgba(0,0,0,.45);
+      padding: 24px;
+      max-width: 980px;
+      width: 100%;
+    }
+
+    h1 {
+      margin-top: 0;
+      font-family: 'Press Start 2P', system-ui;
+      font-size: clamp(15px, 2.2vw, 26px);
+      line-height: 1.4;
+      text-align: center;
+      color: var(--accent);
+    }
+
+    h2 {
+      margin-top: 0;
+      font-family: 'Press Start 2P', system-ui;
+      font-size: 14px;
+      line-height: 1.4;
+      color: var(--accent);
+    }
+
+    p { margin: 0.4rem 0; }
+
+    button {
+      border: none;
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      background: var(--accent);
+      color: #0a1733;
+      font-weight: 700;
+      font-family: Inter, system-ui, sans-serif;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background 0.2s;
+      white-space: nowrap;
+    }
+
+    button:hover {
+      background: var(--accent-2);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(100, 255, 218, 0.25);
+    }
+
+    button:active { transform: translateY(0); box-shadow: none; }
+
+    .btn-secondary {
+      background: var(--panel);
+      color: var(--ink);
+      border: 1px solid #1f2a4a;
+    }
+    .btn-secondary:hover { background: #1b2447; box-shadow: none; }
+
+    .hidden { display: none; }
+
+    #intro { text-align: center; margin-bottom: 16px; }
+    #intro ul {
+      text-align: left;
+      max-width: 650px;
+      margin: 8px auto 16px;
+      padding-left: 18px;
+      font-size: 0.9rem;
+      color: #b5c8ff;
+    }
+
+    #status-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    #status-bar {
+      font-size: 0.85rem;
+      background: var(--panel);
+      border-radius: 999px;
+      padding: 6px 14px;
+      display: inline-flex;
+      gap: 12px;
+      align-items: center;
+      border: 1px solid #1f2a4a;
+    }
+
+    #status-bar span.label { color: var(--muted); }
+    #status-bar span.value { color: var(--ink); font-weight: 600; }
+
+    #game { margin-top: 8px; }
+    #emailArea { margin-top: 10px; }
+
+    .email-card {
+      background: rgba(255,255,255,0.03);
+      border-radius: 12px;
+      border: 1px solid #1f2a4a;
+      padding: 16px 18px;
+      font-size: 0.9rem;
+      color: var(--ink);
+    }
+
+    .email-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .email-brand img.logo {
+      height: 26px;
+      width: auto;
+      object-fit: contain;
+      background: transparent;
+    }
+
+    .email-brand .brand-name {
+      font-weight: 600;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .email-brand .brand-name span.badge {
+      font-size: 0.7rem;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: #0f2240;
+      border: 1px solid #243458;
+      color: var(--muted);
+    }
+
+    .email-header {
+      border-bottom: 1px solid #1f2a4a;
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+    }
+
+    .email-header-row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 4px;
+      flex-wrap: wrap;
+    }
+
+    .email-header-label {
+      color: var(--muted);
+      min-width: 60px;
+    }
+
+    .email-body {
+      line-height: 1.5;
+      white-space: pre-line;
+    }
+
+    .email-body strong { font-weight: 600; }
+
+    .email-footer-note {
+      margin-top: 10px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .clickable {
+      cursor: pointer;
+      display: inline-block;
+      border-radius: 4px;
+      padding: 2px 3px;
+      transition: background 0.15s, box-shadow 0.15s;
+      box-shadow: 0 0 0 2px rgba(255, 51, 0, 0.45);
+      position: relative;
+      white-space: normal;
+    }
+
+    .clickable::before {
+      content: "🔍 ";
+      opacity: 0.55;
+      font-size: 0.75em;
+    }
+
+    .clickable:hover {
+      background: rgba(100, 255, 218, 0.06);
+      box-shadow: 0 0 0 1px rgba(100, 255, 218, 0.5);
+    }
+
+    .answer-correct {
+      background: rgba(22, 163, 74, 0.18) !important;
+      box-shadow: 0 0 0 1px rgba(22, 163, 74, 0.9) !important;
+    }
+
+    .answer-wrong {
+      background: rgba(218, 23, 23, 0.18) !important;
+      box-shadow: 0 0 0 1px rgba(224, 31, 31, 0.9) !important;
+    }
+
+    .btn-icon { margin-right: 4px; }
+
+    #feedback {
+      margin-top: 10px;
+      min-height: 60px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    #feedback.neutral { background: transparent; border: none; }
+    #feedback.good    { background: rgba(22, 163, 74, 0.18);   border: 1px solid rgba(34, 197, 94, 0.7); }
+    #feedback.bad     { background: rgba(220, 38, 38, 0.18);   border: 1px solid rgba(248, 113, 113, 0.8); }
+    #feedback.okinfo  { background: rgba(100, 255, 218, 0.07); border: 1px solid rgba(100, 255, 218, 0.35); }
+
+    #feedback-main { flex: 1; }
+    #feedback-title { font-weight: 600; margin-bottom: 2px; }
+    #feedback-detail { font-size: 0.86rem; color: var(--ink); }
+
+    #bottom-buttons {
+      margin-top: 10px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    #choicePopup {
+      position: fixed;
+      z-index: 1000;
+      background: var(--panel);
+      border-radius: 10px;
+      border: 1px solid #1f2a4a;
+      box-shadow: 0 0 0 2px #0c132a, 0 12px 30px rgba(0,0,0,.6);
+      padding: 8px 10px;
+      font-size: 0.85rem;
+      max-width: 260px;
+    }
+
+    #choicePopup-header { font-weight: 700; margin-bottom: 6px; color: var(--accent); font-size: 0.82rem; }
+
+    #choicePopup-buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    #choicePopup-buttons button {
+      width: 100%;
+      text-align: left;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      background: rgba(255,255,255,0.04);
+      color: var(--ink);
+      border: 1px solid #1f2a4a;
+      font-weight: 600;
+    }
+
+    #choicePopup-buttons button:hover {
+      background: rgba(100, 255, 218, 0.1);
+      border-color: rgba(100, 255, 218, 0.5);
+      color: var(--accent);
+      transform: none;
+      box-shadow: none;
+    }
+
+    #choicePopup-buttons button span { margin-right: 6px; }
+
+    #choicePopup-close {
+      position: absolute;
+      top: 4px;
+      right: 6px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      color: var(--muted);
+    }
+
+    #finalScreen {
+      margin-top: 18px;
+      padding-top: 12px;
+      border-top: 1px solid #1f2a4a;
+      font-size: 0.9rem;
+    }
+
+    #finalSummary ul { margin-top: 6px; padding-left: 18px; }
+    #finalSummary li { margin-bottom: 4px; }
+
+    #topControls {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      display: flex;
+      gap: 8px;
+      z-index: 1100;
+    }
+
+    .top-btn {
+      background: var(--panel);
+      border: 2px solid #1f2a4a;
+      border-radius: 10px;
+      color: var(--ink);
+      cursor: pointer;
+      font-size: 18px;
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: border-color .15s, background .15s;
+    }
+    .top-btn:hover { border-color: var(--accent); background: #1b2447; transform: none; box-shadow: none; }
+
+    /* ── Progress bar ── */
+    #progress-wrap {
+      width: 100%;
+      height: 8px;
+      background: #0c132a;
+      border-radius: 4px;
+      overflow: hidden;
+      margin: 10px 0 4px;
+    }
+    #progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      border-radius: 4px;
+      transition: width .4s ease;
+      width: 0%;
+    }
+
+    /* ── Consequence overlay ── */
+    #consequence-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 300;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0,0,0,.72);
+    }
+    #consequence-overlay.visible { display: flex; }
+    .consequence-card {
+      max-width: 460px;
+      width: 90%;
+      background: linear-gradient(180deg, var(--panel), var(--panel-2));
+      border: 3px solid #1f2a4a;
+      border-radius: 18px;
+      padding: 28px 28px 22px;
+      text-align: center;
+      animation: csqIn .18s ease-out;
+    }
+    @keyframes csqIn { from { transform: scale(.92); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    .consequence-card.ok  { border-color: var(--ok);    box-shadow: 0 0 40px rgba(124,252,0,.3); }
+    .consequence-card.bad { border-color: var(--danger); box-shadow: 0 0 40px rgba(255,107,107,.3); }
+    .consequence-icon  { font-size: 40px; margin-bottom: 12px; }
+    .consequence-title { font-family: 'Press Start 2P', system-ui; font-size: 11px; margin-bottom: 8px; }
+    .consequence-card.ok  .consequence-title { color: var(--ok); }
+    .consequence-card.bad .consequence-title { color: var(--danger); }
+    .consequence-text  { font-size: 14px; color: var(--ink); line-height: 1.6; }
+    .csq-delta { font-family: 'Press Start 2P', system-ui; font-size: 13px; margin-top: 10px; }
+    .lesson-card {
+      background: rgba(100,255,218,.06);
+      border: 2px solid rgba(100,255,218,.4);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-top: 14px;
+      text-align: left;
+      font-size: 13px;
+      color: var(--ink);
+      line-height: 1.6;
+    }
+    .lesson-card strong { color: var(--accent); }
+
+    /* ── Finale ── */
+    #finalScreen {
+      margin-top: 18px;
+      padding: 28px 24px;
+      background: linear-gradient(180deg, var(--panel), var(--panel-2));
+      border: 4px solid #1f2a4a;
+      border-radius: 18px;
+      box-shadow: 0 0 0 3px #0c132a, 0 10px 24px rgba(0,0,0,.45);
+      font-size: 0.9rem;
+    }
+    .finale-rank {
+      font-family: 'Press Start 2P', system-ui;
+      font-size: clamp(13px, 3vw, 20px);
+      text-align: center;
+      margin: 16px 0 6px;
+      line-height: 1.4;
+    }
+    .finale-rank.expert { animation: glow 1.5s ease-in-out infinite alternate; }
+    @keyframes glow {
+      from { text-shadow: 0 0 8px var(--accent); }
+      to   { text-shadow: 0 0 28px var(--accent), 0 0 55px var(--accent-2); }
+    }
+    .finale-score-block { text-align: center; font-size: 13px; color: var(--muted); margin-bottom: 20px; }
+    .finale-score-block strong { color: var(--ink); font-size: 26px; display: block; }
+    .finale-section {
+      background: rgba(255,255,255,.03);
+      border: 1px solid #1f2a4a;
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+    }
+    .finale-section.tips {
+      background: rgba(100,255,218,.04);
+      border-color: rgba(100,255,218,.2);
+    }
+    .finale-section h3 { font-family: 'Press Start 2P', system-ui; font-size: 9px; color: var(--muted); margin: 0 0 10px; text-transform: uppercase; letter-spacing: .1em; }
+    .finale-section ul { margin: 0; padding-left: 18px; }
+    .finale-section li { margin-bottom: 6px; color: #d7e3ff; line-height: 1.5; }
+    .finale-restart-btn {
+      display: block;
+      width: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      color: #0a1733;
+      font-weight: 700;
+      font-family: 'Press Start 2P', system-ui;
+      font-size: 11px;
+      border: none;
+      border-radius: 12px;
+      padding: 14px;
+      cursor: pointer;
+      transition: transform .1s, box-shadow .1s;
+      letter-spacing: .05em;
+    }
+    .finale-restart-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(100,255,218,.3); }
+
+    @media (max-width: 780px) {
+      .container { border-radius: 12px; }
+      #topControls { top: 10px; right: 10px; }
+    }
+
+    .btn-conclude {
+      display: block; width: 100%; background: transparent; color: var(--accent);
+      font-weight: 700; font-family: 'Press Start 2P', system-ui; font-size: 11px;
+      border: 2px solid var(--accent); border-radius: 12px; padding: 14px;
+      cursor: pointer; transition: transform .1s, box-shadow .1s, background .15s;
+      letter-spacing: .05em; text-decoration: none; text-align: center; margin-top: 12px;
+    }
+    .btn-conclude:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(100,255,218,.3); background: rgba(100,255,218,.08); }
+
+    .btn-new-tab-hint{text-align:right; font-size:11px; color:var(--muted); margin:6px 0 0; opacity:.8;}
+  </style>
+</head>
+<body>
+  <!-- Controles globais -->
+  <div id="topControls">
+    <button id="soundToggle" class="top-btn" aria-label="Alternar som">🔊</button>
+  </div>
+
+  <header class="game-header">
+    <span class="badge">🎮 Jogo · Phishing em Emails</span>
+  </header>
+
+  <div class="container">
+    <h1>Phishing em Emails</h1>
+
+    <!-- Tela inicial -->
+    <div id="intro">
+      <p>Você verá e-mails de serviços reais (UTFPR, Google, Nubank, PayPal, Gov.br, etc.).</p>
+      <p><strong>Seu objetivo:</strong> clicar nos trechos marcados em laranja com uma 🔍 e classificar cada um como:</p>
+      <ul>
+        <li><strong>🚨 Sinal de Phishing</strong> – algo que indica golpe.</li>
+        <li><strong>⚪ Neutro</strong> – informação que, sozinha, não indica nem golpe nem segurança.</li>
+      </ul>
+      <p>Você precisa classificar <strong>todos os trechos clicáveis</strong> de cada e-mail para avançar.</p>
+      <p>Use 🔊/🔇 no canto superior direito para ativar ou desativar o som.</p>
+      <button id="startBtn"><span class="btn-icon">▶</span>Começar</button>
+    </div>
+
+    <!-- Tela de jogo -->
+    <div id="game" class="hidden">
+      <div id="status-row">
+        <div id="status-bar">
+          <span class="label">E-mail:</span>
+          <span class="value" id="emailIndex">1</span>
+          <span class="label">de</span>
+          <span class="value" id="emailTotal">10</span>
+
+          <span class="label">Itens:</span>
+          <span class="value" id="answeredCount">0</span>/<span class="value" id="totalItems">0</span>
+
+          <span class="label">Pontuação:</span>
+          <span class="value" id="score">0</span>
+        </div>
+
+        <button id="hintBtn" class="btn-secondary">
+          <span class="btn-icon">💡</span>Dica
+        </button>
+      </div>
+
+      <div id="progress-wrap"><div id="progress-bar"></div></div>
+      <div id="emailArea"></div>
+
+      <div id="feedback" class="neutral">
+        <div id="feedback-main">
+          <div id="feedback-title">Dica inicial:</div>
+          <div id="feedback-detail">
+            Clique nos trechos destacados e classifique cada um como <strong>Sinal de Phishing</strong> ou
+            <strong>Neutro</strong>. Você só avança quando terminar de classificar todos os itens do e-mail.
+          </div>
+        </div>
+      </div>
+
+      <div id="bottom-buttons">
+        <button id="concludeBtn">
+          <span class="btn-icon">✅</span>Concluir análise deste e-mail
+        </button>
+      </div>
+    </div>
+
+    <!-- Tela final -->
+    <div id="finalScreen" class="hidden">
+      <h2 style="font-family:'Press Start 2P',system-ui;font-size:13px;text-align:center;color:var(--accent);margin:0 0 4px">🏁 FIM DO TREINAMENTO</h2>
+      <div id="finale-rank-el" class="finale-rank"></div>
+      <div class="finale-score-block">Pontuação final: <strong id="finale-score-num">0</strong></div>
+      <div id="finalSummary"></div>
+      <button id="playAgainBtn" class="finale-restart-btn">↺ Jogar Novamente</button>
+      <button class="btn-conclude" onclick="window.top.location.href='https://sophia.ct.utfpr.edu.br/mod/lesson/view.php?id=2070'">Concluir Jogo ▶</button>
+      <p class="btn-new-tab-hint">↙ Abre na guia atual</p>
+    </div>
+  </div>
+
+  <!-- Consequence overlay -->
+  <div id="consequence-overlay">
+    <div class="consequence-card" id="consequence-card">
+      <div class="consequence-icon" id="csq-icon"></div>
+      <div class="consequence-title" id="csq-title"></div>
+      <div class="consequence-text" id="csq-text"></div>
+      <div class="csq-delta" id="csq-delta"></div>
+      <div class="lesson-card" id="csq-lesson" style="display:none"></div>
+    </div>
+  </div>
+
+  <!-- Popup de escolha -->
+  <div id="choicePopup" class="hidden">
+    <div id="choicePopup-close">✕</div>
+    <div id="choicePopup-header">Como você classifica este trecho?</div>
+    <div id="choicePopup-buttons">
+      <button data-choice="phishing"><span>🚨</span>Sinal de Phishing</button>
+      <button data-choice="neutral"><span>⚪</span>Neutro</button>
+    </div>
+  </div>
+
+  <script>
+    // ======= Dados dos e-mails =========
+    // typeVerdades: phishing / neutral
+    const emails = [
+      // 1 - PayPal phishing
+      {
+        id: 1,
+        type: "phishing",
+        html: `
+        <div class="email-card">
+          <div class="email-brand">
+            <img class="logo" src="https://upload.wikimedia.org/wikipedia/commons/b/b5/PayPal.svg" alt="PayPal">
+          </div>
+          <div class="email-header">
+            <div class="email-header-row">
+              <span class="email-header-label">De:</span>
+              <span>
+                <span class="clickable" data-truth="phishing" data-reason="O domínio é muito parecido com o verdadeiro, mas usa um caractere alterado para enganar (I maiúsculo) (spoofing de 'paypal.com').">suporte@paypaI.com</span>
+              </span>
+            </div>
+            <div class="email-header-row">
+              <span class="email-header-label">Assunto:</span>
+              <span class="clickable" data-truth="phishing" data-reason="Assunto em maiúsculas e ameaçador ('SERÁ ENCERRADA HOJE') é típico de spam e golpes.">[URGENTE] SUA CONTA SERÁ ENCERRADA HOJE</span>
+            </div>
+          </div>
+
+          <div class="email-body">
+            <p>Prezado usuário,</p>
+            <p class="clickable" data-truth="phishing" data-reason="Combinar 'atividade suspeita' com bloqueio imediato, sem detalhes concretos, é típico de phishing.">Detectamos uma atividade suspeita em sua conta e, por segurança, <strong>bloqueamos temporariamente seu acesso</strong>.
+            </p>
+            <p>
+              Para evitar o encerramento permanente, clique no link abaixo e faça login em até
+              <span class="clickable" data-truth="phishing" data-reason="Prazos extremamente curtos ('1 hora') pressionam o usuário a agir sem pensar."><strong>1 hora</strong></span>:
+            </p>
+            <p>
+              <a href="#" class="clickable" data-truth="phishing" data-reason="Domínio longo e estranho, sem relação direta com 'paypal.com'. Muito típico de páginas falsas.">https://www.paypal-verifica-conta.com-seguro-login.xyz</a>
+            </p>
+            <p>
+              Caso não regularize sua situação, sua conta será
+              <span class="clickable" data-truth="phishing" data-reason="Ameaças diretas de encerramento definitivo e retenção de fundos geram medo e urgência."><strong>encerrada definitivamente</strong></span>
+              e seus fundos poderão ser retidos.
+            </p>
+            <p><span class="clickable" data-truth="neutral" data-reason="A assinatura 'Equipe de Segurança PayPal' parece normal, mas sozinha não prova autenticidade.">Atenciosamente,<br>Equipe de Segurança PayPal</span></p>
+          </div>
+        </div>
+        `
+      },
+
+      // 2 - Banco do Brasil phishing
+      {
+        id: 2,
+        type: "phishing",
+        html: `
+        <div class="email-card">
+          <div class="email-brand">
+            <img class="logo" src="https://upload.wikimedia.org/wikipedia/commons/f/fb/Banco_do_Brasil_logo.svg" alt="Banco do Brasil">
+          </div>
+
+          <div class="email-header">
+            <div class="email-header-row">
+              <span class="email-header-label">De:</span>
+              <span class="clickable" data-truth="phishing" data-reason="Domínio 'bb.com-seguro.info' não é o domínio oficial 'bb.com.br'. Sinal claro de phishing.">bb-notificacoes@bb.com-seguro.info</span>
+            </div>
+            <div class="email-header-row">
+              <span class="email-header-label">Responder para:</span>
+              <span class="clickable" data-truth="phishing" data-reason="Endereço de resposta com domínio totalmente diferente e desconhecido. Muito suspeito.">autenticacao@secure-bb-check.net</span>
+            </div>
+            <div class="email-header-row">
+              <span class="email-header-label">Assunto:</span>
+              <span class="clickable" data-truth="neutral" data-reason="Um assunto sobre 'Verificação de dispositivo' poderia ser legítimo. Neutro isoladamente.">[BB] Verificação obrigatória de dispositivo</span>
+            </div>
+          </div>
+
+          <div class="email-body">
+            <p>Prezado cliente,</p>
+            <p class="clickable" data-truth="neutral" data-reason="Informar local de acesso é um comportamento normal. Sem outros detalhes, é neutro.">Foi detectado um acesso suspeito à sua conta do Banco do Brasil a partir de
+              <strong>São Petersburgo - Rússia</strong>.
+            </p>
+            <p class="clickable" data-truth="phishing" data-reason="Bancos legítimos não pedem senha completa ou token por e-mail. Esse pedido é sinal de golpe.">Para sua segurança, é necessário confirmar seus dados cadastrados, incluindo <strong>senha de 8 dígitos</strong> e <strong>token de segurança</strong>.
+            </p>
+            <p>
+              Acesse imediatamente o link abaixo para evitar o
+              <span class="clickable" data-truth="phishing" data-reason="Ameaça de 'bloqueio total' usada para gerar pânico e pressa.">bloqueio total da sua conta</span>:
+            </p>
+            <p>
+              <a href="#" class="clickable" data-truth="phishing" data-reason="Domínio muito diferente do oficial 'bb.com.br' e com múltiplos termos suspeitos.">https://meu-bb.atualizacao-segura-login.com</a>
+            </p>
+            <p><span class="clickable" data-truth="neutral" data-reason="A assinatura se parece com algo legítimo, mas um golpista pode copiar esse texto.">Atenciosamente,<br>Banco do Brasil - Central de Segurança</span></p>
+          </div>
+        </div>
+        `
+      },
+
+      // 3 - UTFPR / Google Drive phishing
+      {
+        id: 3,
+        type: "phishing",
+        html: `
+        <div class="email-card">
+          <div class="email-brand">
+            <img class="logo" src="https://upload.wikimedia.org/wikipedia/commons/d/da/Google_Drive_logo.png" alt="Google Drive">
+          </div>
+          <div class="email-header">
+            <div class="email-header-row">
+              <span class="email-header-label">De:</span>
+              <span class="clickable" data-truth="phishing" data-reason="Domínio 'utfpr-suporte.com' não pertence à UTFPR (.com) e simula um suporte falso.">suporte-ti@utfpr-suporte.com</span>
+            </div>
+            <div class="email-header-row">
+              <span class="email-header-label">Assunto:</span>
+              <span class="clickable" data-truth="phishing" data-reason="Termos como 'AÇÃO IMEDIATA' e 'Suspensão da conta' com pouco contexto são típicos de golpes.">[AÇÃO IMEDIATA] Suspensão da conta Google</span>
+            </div>
+          </div>
+
+          <div class="email-body">
+            <p>Prezado(a) aluno(a),</p>
+            <p class="clickable" data-truth="neutral" data-reason="Problemas de sincronização podem ocorrer em serviços reais. Neutro isoladamente.">Identificamos um problema na sincronização da sua conta acadêmica
+              <strong>Google UTFPR</strong>.
+            </p>
+            <p class="clickable" data-truth="phishing" data-reason="Pedir usuário e senha por e-mail é um dos sinais mais claros de phishing.">Para evitar a suspensão definitiva, responda a este e-mail informando seu <strong>usuário</strong> e
+              <strong>senha de acesso</strong>.
+            </p>
+            <p>
+              Alternativamente, você pode usar o link de validação abaixo:
+            </p>
+            <p>
+              <a href="#" class="clickable" data-truth="phishing" data-reason="Links encurtados sem indicação clara do destino são frequentemente usados em golpes.">https://bit.ly/3X-google-utfpr</a>
+            </p>
+            <p>
+              <span class="clickable" data-truth="phishing" data-reason="Prazos extremamente curtos ('30 minutos') e ameaça de bloqueio automático são típicos de engenharia social."><strong>Você tem 30 minutos</strong> para realizar o procedimento</span>, caso contrário sua conta será automaticamente bloqueada.
+            </p>
+            <p><span class="clickable" data-truth="neutral" data-reason="A assinatura parece formal, mas é fácil copiar em golpes.">Atenciosamente,<br>Suporte de TI - UTFPR</span></p>
+          </div>
+        </div>
+        `
+      },
+
+      // 4 - Instagram phishing
+      {
+        id: 4,
+        type: "phishing",
+        html: `
+        <div class="email-card">
+          <div class="email-brand">
+            <img class="logo" src="https://upload.wikimedia.org/wikipedia/commons/a/a5/Instagram_icon.png" alt="Instagram">
+          </div>
+
+          <div class="email-header">
+            <div class="email-header-row">
+              <span class="email-header-label">De:</span>
+              <span class="clickable" data-truth="phishing" data-reason="Domínio 'mail-instagram-security.com' não é o domínio oficial do Instagram/Meta.">support@mail-instagram-security.com</span>
+            </div>
+            <div class="email-header-row">
+              <span class="email-header-label">Assunto:</span>
+              <span class="clickable" data-truth="phishing" data-reason="Assunto alarmista e definitivo ('será permanentemente desativada') é típico de golpes.">Sua conta será permanentemente desativada</span>
+            </div>
+          </div>
+
+          <div class="email-body">
+            <p>Olá,</p>
+            <p class="clickable" data-truth="neutral" data-reason="Denúncias de violação de termos podem ser legítimas, mas precisam de mais detalhes para avaliar.">Recebemos denúncias de <strong>violação dos Termos de Uso</strong> em seu perfil do Instagram.
+            </p>
+            <p class="clickable" data-truth="phishing" data-reason="Ameaça de desativação permanente em 24 horas, sem explicação clara, é sinal forte de engenharia social.">Caso você não recorra, sua conta será <strong>permanentemente desativada em 24 horas</strong>.
+            </p>
+            <p>Para evitar essa ação, clique no link abaixo e faça login para confirmar seus dados:
+            </p>
+            <p>
+              <a href="#" class="clickable" data-truth="phishing" data-reason="Domínio longo e estranho, sem relação com 'instagram.com'. Sinal clássico de phishing.">https://instagram.help-center-security.com/login</a>
+            </p>
+            <p><span class="clickable" data-truth="neutral" data-reason="A assinatura 'Equipe Instagram' é fácil de copiar e por si só não prova autenticidade.">Obrigado,<br>Equipe Instagram</span></p>
+          </div>
+        </div>
+        `
+      },
+
+      // 5 - Mercado Livre phishing (prêmio / PIX)
+      {
+        id: 5,
+        type: "phishing",
+        html: `
+        <div class="email-card">
+          <div class="email-brand">
+            <img class="logo" src="https://upload.wikimedia.org/wikipedia/pt/0/04/Logotipo_MercadoLivre.png" alt="Mercado Livre">
+          </div>
+
+          <div class="email-header">
+            <div class="email-header-row">
+              <span class="email-header-label">De:</span>
+              <span class="clickable" data-truth="phishing" data-reason="Domínio 'mercado-livre-premios.com' não é o oficial 'mercadolivre.com.br'.">promo@mercado-livre-premios.com</span>
+            </div>
+            <div class="email-header-row">
+              <span class="email-header-label">Assunto:</span>
+              <span class="clickable" data-truth="phishing" data-reason="Promessas de prêmio alto com 'Você ganhou' são muito usadas em phishing.">Você ganhou um PIX de R$ 5.000,00!</span>
+            </div>
+          </div>
+
+          <div class="email-body">
+            <p>Parabéns!</p>
+            <p class="clickable" data-truth="phishing" data-reason="Afirmar que você foi sorteado sem ter participado de algo é um padrão clássico de golpe.">Você foi sorteado em nossa campanha exclusiva e ganhou um <strong>PIX de R$ 5.000,00</strong>.
+            </p>
+            <p class="clickable" data-truth="phishing" data-reason="Na maioria dos casos, a plataforma sugeriria acessar o aplicativo ou site oficial.">Para liberar o valor, basta clicar no botão abaixo e informar seus dados:
+            </p>
+            <p>
+              <span class="clickable" data-truth="phishing" data-reason="Botões genéricos extremamente chamativos, fora do ambiente oficial, são típicos de páginas falsas.">🎁 RESGATAR MEU PRÊMIO AGORA</span>
+            </p>
+            <p class="clickable" data-truth="phishing" data-reason="Pedido de CPF completo, dados bancários e senha é um forte indicador de fraude.">Você deverá informar seu <strong>CPF completo, banco, agência, número da conta e senha</strong> para validar o pagamento.
+            </p>
+            <p><span class="clickable" data-truth="neutral" data-reason="A despedida parece normal, mas não é suficiente para comprovar legitimidade.">Atenciosamente,<br>Equipe Mercado Livre</span></p>
+          </div>
+        </div>
+        `
+      },
+
+      // 6 - Gov.br phishing
+      {
+        id: 6,
+        type: "phishing",
+        html: `
+        <div class="email-card">
+          <div class="email-brand">
+            <img class="logo" src="https://upload.wikimedia.org/wikipedia/commons/1/11/Gov.br_logo.svg" alt="Gov.br">
+          </div>
+
+          <div class="email-header">
+            <div class="email-header-row">
+              <span class="email-header-label">De:</span>
+              <span class="clickable" data-truth="phishing" data-reason="Domínio 'govbr-fazenda.com' não termina com '.gov.br', o que é sinal forte de phishing.">restituicao@govbr-fazenda.com</span>
+            </div>
+            <div class="email-header-row">
+              <span class="email-header-label">Assunto:</span>
+              <span class="clickable" data-truth="phishing" data-reason="Assunto sobre valor a receber, de forma geral, é golpe. Sempre válido tomar cuidado.">Você tem um valor a receber da Receita Federal</span>
+            </div>
+          </div>
+
+          <div class="email-body">
+            <p>Prezado contribuinte,</p>
+            <p class="clickable" data-truth="phishing" data-reason="Golpistas costumam usar 'crédito pendente' para atrair cliques.">Constatamos que você possui um <strong>crédito pendente</strong> junto à Receita Federal no valor de R$ 1.274,39.
+            </p>
+            <p>
+              Para consultar e sacar o valor, acesse o seguinte link:
+            </p>
+            <p>
+              <a href="#" class="clickable" data-truth="phishing" data-reason="Domínio tentando imitar 'gov.br' mas com final diferente é típico de sites falsos.">https://govbr-seguro-pagamentos.com/consulta</a>
+            </p>
+            <p class="clickable" data-truth="phishing" data-reason="Órgãos governamentais não pedem senha de banco ou código de cartão por e-mail.">Para finalizar, será necessário informar sua <strong>senha do internet banking</strong> e <strong>código do cartão</strong>.
+            </p>
+            <p><span class="clickable" data-truth="neutral" data-reason="A assinatura 'Portal Gov.br' pode ser facilmente copiada.">Atenciosamente,<br>Portal Gov.br</span></p>
+          </div>
+        </div>
+        `
+      },
+
+      // 7 - Nubank phishing (mais sutil)
+      {
+        id: 7,
+        type: "phishing",
+        html: `
+        <div class="email-card">
+          <div class="email-brand">
+            <img class="logo" src="https://upload.wikimedia.org/wikipedia/commons/f/f7/Nubank_logo_2021.svg" alt="Nubank">
+          </div>
+
+          <div class="email-header">
+            <div class="email-header-row">
+              <span class="email-header-label">De:</span>
+              <span class="clickable" data-truth="phishing" data-reason="Domínio 'nu-conta.com.br' não é o domínio oficial 'nubank.com.br'.">notificacoes@nu-conta.com.br</span>
+            </div>
+            <div class="email-header-row">
+              <span class="email-header-label">Assunto:</span>
+              <span class="clickable" data-truth="neutral" data-reason="Assuntos de 'Confirme acesso' podem ser legítimos. Só o texto não basta.">Confirme o acesso recente ao seu app</span>
+            </div>
+          </div>
+
+          <div class="email-body">
+            <p>Oi,</p>
+            <p class="clickable" data-truth="neutral" data-reason="Notar acesso em novo dispositivo é algo que bancos e fintechs realmente fazem.">Notamos um acesso recente ao seu app Nubank a partir de um novo dispositivo.
+            </p>
+            <p>
+              Se foi você, nenhuma ação é necessária.
+            </p>
+            <p class="clickable" data-truth="phishing" data-reason="Pedir para revisar informações pode ser legítimo, mas nesse caso o pedido seria via aplicativo, não link.">Se não foi você, clique no link abaixo para <strong>revisar suas informações</strong>:
+            </p>
+            <p>
+              <a href="#" class="clickable" data-truth="phishing" data-reason="Domínio 'nubank.com-confirmacao.app' é estranho e não condiz com o domínio oficial do Nubank.">https://nubank.com-confirmacao.app/revisar-conta</a>
+            </p>
+          </div>
+        </div>
+        `
+      },
+
+      // 8 - Google legítimo
+      {
+        id: 8,
+        type: "legit",
+        html: `
+        <div class="email-card">
+          <div class="email-brand">
+            <img class="logo" src="https://www.gstatic.com/images/branding/product/1x/googleg_32dp.png" alt="Google">
+          </div>
+
+          <div class="email-header">
+            <div class="email-header-row">
+              <span class="email-header-label">De:</span>
+              <span class="clickable" data-truth="neutral" data-reason="Endereço 'no-reply@accounts.google.com' é um domínio oficial de contas da Google. Aqui usamos como exemplo de bom sinal, mas configurado como neutro para o jogo.">no-reply@accounts.google.com</span>
+            </div>
+            <div class="email-header-row">
+              <span class="email-header-label">Assunto:</span>
+              <span class="clickable" data-truth="neutral" data-reason="Alerta de novo login é condizente com a prática de segurança da Google, mas no jogo tratamos como neutro.">Alerta de segurança: novo login na sua Conta Google</span>
+            </div>
+          </div>
+
+          <div class="email-body">
+            <p>Olá,</p>
+            <p class="clickable" data-truth="neutral" data-reason="Descrever dispositivo e localização de forma objetiva é condizente com alertas legítimos. Aqui classificado como neutro.">Um novo login foi feito na sua <strong>Conta Google</strong> a partir de um dispositivo
+              <strong>Windows</strong> em Curitiba, Brasil.
+            </p>
+            <p class="clickable" data-truth="neutral" data-reason="Exibir data e hora do acesso ajuda o usuário a reconhecer a atividade. Bom sinal prático, classificado como neutro no jogo.">Data e hora: 22 de novembro, 19h15 (horário de Brasília)
+            </p>
+            <p>
+              Se foi você, tudo certo - não é necessária nenhuma ação.
+            </p>
+            <p class="clickable" data-truth="neutral" data-reason="O link aponta para 'myaccount.google.com/security', domínio oficial de gerenciamento de conta - bom sinal de segurança, mas configurado como neutro aqui.">Se não foi você, acesse sua conta em <a href="https://myaccount.google.com/security" target="_top">https://myaccount.google.com/security</a>
+              para revisar sua atividade de segurança.
+            </p>
+            <p class="email-footer-note clickable" data-truth="neutral" data-reason="Reforçar que nunca pedem senha por e-mail é uma prática legítima da Google, vista como bom sinal, mas tratada como neutra para fins de classificação.">Este e-mail foi enviado para informá-lo sobre um evento importante de segurança na sua Conta Google.
+              Nós nunca pediremos sua senha por e-mail.
+            </p>
+          </div>
+        </div>
+        `
+      },
+
+      // 9 - Nubank legítimo (fatura)
+      {
+        id: 9,
+        type: "legit",
+        html: `
+        <div class="email-card">
+          <div class="email-brand">
+            <img class="logo" src="https://upload.wikimedia.org/wikipedia/commons/f/f7/Nubank_logo_2021.svg" alt="Nubank">
+          </div>
+
+          <div class="email-header">
+            <div class="email-header-row">
+              <span class="email-header-label">De:</span>
+              <span class="clickable" data-truth="neutral" data-reason="Domínio 'nubank.com.br' é oficial e usado em comunicações com clientes, aqui representado como um bom sinal configurado como neutro.">contato@nubank.com.br</span>
+            </div>
+            <div class="email-header-row">
+              <span class="email-header-label">Assunto:</span>
+              <span class="clickable" data-truth="neutral" data-reason="Mensagem informal sobre fatura é compatível com o estilo de comunicação do Nubank. Neutro na classificação.">Oi, sua fatura fechou 💜</span>
+            </div>
+          </div>
+
+          <div class="email-body">
+            <p>Oi,</p>
+            <p class="clickable" data-truth="neutral" data-reason="Informar valor e vencimento de forma clara é típico de mensagem legítima de fatura. Bom sinal, mas neutro na mecânica do jogo.">Sua fatura do cartão Nubank fechou no valor de <strong>R$ 732,45</strong>, com vencimento em
+              <strong>10 de dezembro</strong>.
+            </p>
+            <p class="clickable" data-truth="neutral" data-reason="Orientar a usar o app ou site oficial para ver detalhes é um bom sinal de segurança, classificado aqui como neutro.">Você pode visualizar todos os detalhes pelo app ou pelo nosso site oficial.
+            </p>
+            <p class="clickable" data-truth="neutral" data-reason="Reforçar o uso do app oficial no celular em vez de links suspeitos é uma boa prática.">Abra o app Nubank no seu celular para ver as compras, gerar o boleto ou copiar o código PIX.
+            </p>
+            <p class="email-footer-note clickable" data-truth="neutral" data-reason="Explicar que não pede senha ou código por e-mail é uma mensagem de segurança legítima - vemos como bom sinal, mas neutro na classificação.">Importante: o Nubank <strong>nunca</strong> pede sua senha ou código de confirmação por e-mail, telefone ou redes sociais.
+              Se alguém fizer isso em nosso nome, desconfie.
+            </p>
+          </div>
+        </div>
+        `
+      },
+
+      // 10 - Steam legítimo (recibo de compra)
+      {
+        id: 10,
+        type: "legit",
+        html: `
+        <div class="email-card">
+          <div class="email-brand">
+            <img class="logo" src="https://upload.wikimedia.org/wikipedia/commons/8/83/Steam_icon_logo.svg" alt="Steam">
+          </div>
+
+          <div class="email-header">
+            <div class="email-header-row">
+              <span class="email-header-label">De:</span>
+              <span class="clickable" data-truth="neutral" data-reason="Endereço 'noreply@steampowered.com' é o domínio oficial da Steam. Bom sinal de legitimidade, neutro no jogo.">noreply@steampowered.com</span>
+            </div>
+            <div class="email-header-row">
+              <span class="email-header-label">Assunto:</span>
+              <span class="clickable" data-truth="neutral" data-reason="Assunto de recibo é esperado após uma compra real na loja. Neutro.">Recibo da sua compra na Steam</span>
+            </div>
+          </div>
+
+          <div class="email-body">
+            <p>Olá,</p>
+            <p class="clickable" data-truth="neutral" data-reason="Agradecer pela compra e citar detalhes objetivos é típico de recibo legítimo.">Obrigado pela sua compra na Steam! Abaixo estão os detalhes:
+            </p>
+            <p class="clickable" data-truth="neutral" data-reason="Informar jogo, valor e método de pagamento com clareza é um bom indicativo de e-mail real.">Jogo: <strong>Hollow Knight</strong><br>
+              Valor: <strong>R$ 27,99</strong><br>
+              Método de pagamento: <strong>Carteira Steam</strong>
+            </p>
+            <p class="clickable" data-truth="neutral" data-reason="O link aponta para 'store.steampowered.com/account/', domínio oficial da Steam, bom sinal de segurança.">Você pode ver seu histórico de compras em <a href="https://store.steampowered.com/account/" target="_top">https://store.steampowered.com/account/</a>.
+            </p>
+            <p><span class="clickable" data-truth="neutral" data-reason="Despedida simples e coerente com o serviço. Neutra.">Divirta-se!<br>Equipe Steam</span></p>
+            <p class="email-footer-note clickable" data-truth="neutral" data-reason="Reforçar que a senha só deve ser usada no cliente oficial ou site oficial é uma boa prática de segurança.">Aviso: nunca informe sua senha da Steam fora do cliente oficial ou do site steampowered.com.
+            </p>
+          </div>
+        </div>
+        `
+      }
+    ];
+
+    const startBtn = document.getElementById("startBtn");
+    const intro = document.getElementById("intro");
+    const game = document.getElementById("game");
+    const finalScreen = document.getElementById("finalScreen");
+    const finalSummary = document.getElementById("finalSummary");
+    const playAgainBtn = document.getElementById("playAgainBtn");
+
+    const emailArea = document.getElementById("emailArea");
+    const emailIndexSpan = document.getElementById("emailIndex");
+    const emailTotalSpan = document.getElementById("emailTotal");
+    const answeredSpan = document.getElementById("answeredCount");
+    const totalItemsSpan = document.getElementById("totalItems");
+    const scoreSpan = document.getElementById("score");
+    const feedback = document.getElementById("feedback");
+    const feedbackTitle = document.getElementById("feedback-title");
+    const feedbackDetail = document.getElementById("feedback-detail");
+    const hintBtn = document.getElementById("hintBtn");
+    const concludeBtn = document.getElementById("concludeBtn");
+
+    const choicePopup = document.getElementById("choicePopup");
+    const choiceButtons = choicePopup.querySelectorAll("#choicePopup-buttons button");
+    const choiceClose = document.getElementById("choicePopup-close");
+
+    const soundToggleBtn = document.getElementById("soundToggle");
+    const bodyEl = document.body;
+
+    emailTotalSpan.textContent = emails.length.toString();
+
+    let emailOrder = [];
+    let currentEmailPos = 0;
+    let totalScore = 0;
+    let totalItemsGlobal = 0;
+    let totalWrongAnswers = 0;
+    let answeredItemsInEmail = 0;
+    let totalItemsInEmail = 0;
+    let phishingCountInEmail = 0;
+    let neutralCountInEmail = 0;
+    let hintUsedForEmail = false;
+    let currentElement = null;
+
+    let soundOn = true;
+
+    const confusion = {
+      phishing: { phishing: 0, neutral: 0 },
+      neutral: { phishing: 0, neutral: 0 }
+    };
+
+    function resetConfusion() {
+      for (const t of ["phishing", "neutral"]) {
+        for (const c of ["phishing", "neutral"]) {
+          confusion[t][c] = 0;
+        }
+      }
+    }
+
+    // ==========================
+    // Sons (WebAudio)
+    // ==========================
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let audioCtx = null;
+    function getAudioCtx() { if (!audioCtx) audioCtx = new AudioCtx(); return audioCtx; }
+
+    function playBeep(freq, dur, vol) {
+      if (!soundOn) return;
+      try {
+        const ctx = getAudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.frequency.value = freq; osc.type = 'sine';
+        gain.gain.setValueAtTime(vol || 0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + (dur || 0.1));
+        osc.start(ctx.currentTime); osc.stop(ctx.currentTime + (dur || 0.1));
+      } catch(e) {}
+    }
+
+    function playSound(name) {
+      if (name === 'success') { playBeep(660,.12,.08); setTimeout(()=>playBeep(880,.1,.07),120); }
+      else if (name === 'fail')    { playBeep(220,.18,.08); setTimeout(()=>playBeep(160,.18,.07),160); }
+      else if (name === 'tap')     { playBeep(440+Math.random()*60,.06,.05); }
+      else if (name === 'next')    { playBeep(520,.08,.07); }
+    }
+
+    function shuffle(array) {
+      for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+      }
+    }
+
+    function setFeedback(type, title, detailHTML) {
+      feedback.classList.remove("good", "bad", "neutral", "okinfo");
+      feedback.classList.add(type);
+      feedbackTitle.textContent = title;
+      feedbackDetail.innerHTML = detailHTML;
+    }
+
+    function updateItemDisplay() {
+      answeredSpan.textContent = answeredItemsInEmail.toString();
+      totalItemsSpan.textContent = totalItemsInEmail.toString();
+      scoreSpan.textContent = totalScore.toString();
+      // Progress bar: (emails done * items-avg + current items done) / total
+      const pct = emails.length > 0
+        ? Math.round(((currentEmailPos + answeredItemsInEmail / Math.max(totalItemsInEmail, 1)) / emails.length) * 100)
+        : 0;
+      const pb = document.getElementById('progress-bar');
+      if (pb) pb.style.width = Math.min(pct, 100) + '%';
+    }
+
+    // ==========================
+    // Consequence overlay
+    // ==========================
+    function showConsequenceOverlay(isOk, icon, title, text, delta, lesson, callback) {
+      const overlay = document.getElementById('consequence-overlay');
+      const card    = document.getElementById('consequence-card');
+      document.getElementById('csq-icon').textContent  = icon;
+      document.getElementById('csq-title').textContent = title;
+      document.getElementById('csq-text').textContent  = text;
+      const deltaEl = document.getElementById('csq-delta');
+      if (delta) {
+        deltaEl.textContent = (delta > 0 ? '+' : '') + delta + ' ponto' + (Math.abs(delta) !== 1 ? 's' : '');
+        deltaEl.style.color = delta > 0 ? 'var(--ok)' : 'var(--danger)';
+      } else { deltaEl.textContent = ''; }
+      const lessonEl = document.getElementById('csq-lesson');
+      if (lesson) { lessonEl.innerHTML = lesson; lessonEl.style.display = 'block'; }
+      else { lessonEl.style.display = 'none'; }
+      card.className = 'consequence-card ' + (isOk ? 'ok' : 'bad');
+      overlay.classList.add('visible');
+      const dismiss = () => {
+        overlay.classList.remove('visible');
+        overlay.removeEventListener('click', dismiss);
+        if (callback) callback();
+      };
+      setTimeout(() => { overlay.addEventListener('click', dismiss); }, 700);
+      setTimeout(dismiss, 4200);
+    }
+
+    function openChoicePopupForElement(el) {
+      currentElement = el;
+      const rect = el.getBoundingClientRect();
+
+      const popupWidth = 260;
+      let top = rect.bottom + 6;
+      let left = rect.left;
+
+      if (left + popupWidth > window.innerWidth - 8) {
+        left = window.innerWidth - popupWidth - 8;
+      }
+      if (top + 120 > window.innerHeight) {
+        top = rect.top - 130;
+        if (top < 8) top = 8;
+      }
+
+      choicePopup.style.top = `${top}px`;
+      choicePopup.style.left = `${left}px`;
+      choicePopup.classList.remove("hidden");
+    }
+
+    function closeChoicePopup() {
+      choicePopup.classList.add("hidden");
+      currentElement = null;
+    }
+
+    function loadEmail(pos) {
+      const emailIndex = emailOrder[pos];
+      const email = emails[emailIndex];
+
+      emailArea.innerHTML = email.html;
+
+      currentEmailPos = pos;
+      emailIndexSpan.textContent = (pos + 1).toString();
+
+      const clickables = emailArea.querySelectorAll(".clickable");
+
+      totalItemsInEmail = clickables.length;
+      answeredItemsInEmail = 0;
+      phishingCountInEmail = 0;
+      neutralCountInEmail = 0;
+      hintUsedForEmail = false;
+
+      clickables.forEach((el) => {
+        const truth = el.dataset.truth;
+        el.classList.remove("answer-correct", "answer-wrong");
+        el.dataset.answered = "false";
+
+        if (truth === "phishing") phishingCountInEmail++;
+        else if (truth === "neutral") neutralCountInEmail++;
+
+        el.addEventListener("click", (ev) => {
+          ev.preventDefault();
+          ev.stopPropagation();
+
+          playSound("tap");
+
+          if (el.dataset.answered === "true") {
+            setFeedback(
+              "okinfo",
+              "Trecho já classificado",
+              "Você já escolheu uma classificação para este trecho. Passe para outros itens ou conclua a análise do e-mail."
+            );
+            return;
+          }
+          openChoicePopupForElement(el);
+        });
+      });
+
+      updateItemDisplay();
+    }
+
+    function applyChoice(choice) {
+      const el = currentElement;
+      if (!el || el.dataset.answered === "true") return;
+
+      const truth = el.dataset.truth;
+      if (!truth) return;
+
+      let delta = 0;
+      const correct = choice === truth;
+
+      if (correct) {
+        if (truth === "phishing") {
+          delta = 3;
+        } else if (truth === "neutral") {
+          delta = 1;
+        }
+      } else {
+        if (truth === "phishing" && choice === "neutral") {
+          delta = -5;
+        } else if (truth === "neutral" && choice === "phishing") {
+          delta = -2;
+        } else {
+          delta = 0;
+        }
+      }
+
+      totalScore += delta;
+      totalItemsGlobal++;
+      if (!correct) totalWrongAnswers++;
+
+      if (confusion[truth] && confusion[truth][choice] !== undefined) {
+        confusion[truth][choice]++;
+      }
+
+      el.dataset.answered = "true";
+      answeredItemsInEmail++;
+
+      if (correct) {
+        el.classList.add("answer-correct");
+        playSound("success");
+      } else {
+        el.classList.add("answer-wrong");
+        playSound("fail");
+      }
+
+      updateItemDisplay();
+
+      const baseReason = el.dataset.reason || "Este trecho foi configurado como exemplo para este tipo de classificação.";
+
+      if (correct) {
+        const pts = truth === "phishing" ? 3 : 1;
+        setFeedback("good", "Boa avaliação!", baseReason);
+        showConsequenceOverlay(
+          true, '✅', 'CORRETO!',
+          truth === "phishing" ? "Sinal de Phishing identificado!" : "Trecho Neutro identificado!",
+          pts,
+          `<strong>Por quê?</strong> ${baseReason}`
+        );
+      } else {
+        let msg, pts;
+        if (truth === "phishing" && choice === "neutral") {
+          msg = "Este trecho era um <strong>Sinal de Phishing</strong>. Sempre verifique domínios, pedidos de dados e urgência.";
+          pts = -5;
+        } else if (truth === "neutral" && choice === "phishing") {
+          msg = "Este trecho era <strong>Neutro/legítimo</strong>. Nem todo elemento suspeito é necessariamente um golpe.";
+          pts = -2;
+        } else {
+          msg = "Sua classificação não bate com a resposta esperada.";
+          pts = 0;
+        }
+        setFeedback("bad", "Talvez valha repensar…", baseReason);
+        showConsequenceOverlay(
+          false, '❌', 'ATENÇÃO!',
+          truth === "phishing" ? "Era Sinal de Phishing." : "Era Neutro/legítimo.",
+          pts || null,
+          `<strong>Lição:</strong> ${msg}<br><br>${baseReason}`
+        );
+      }
+
+      if (answeredItemsInEmail === totalItemsInEmail) {
+        setFeedback(
+          correct ? "good" : "okinfo",
+          "Todos os trechos classificados!",
+          "Clique em <strong>Concluir análise deste e-mail</strong> para avançar."
+        );
+      }
+
+      closeChoicePopup();
+    }
+
+    function handleHint() {
+      hintUsedForEmail = true;
+      setFeedback(
+        "okinfo",
+        "Dica para este e-mail",
+        `Este e-mail tem <strong>${phishingCountInEmail}</strong> possível(is) sinal(is) de phishing e <strong>${neutralCountInEmail}</strong> trecho(s) neutro(s) ou legitimamente normais.<br><br>Lembre-se: nem tudo que parece normal é seguro, e nem tudo que parece estranho é necessariamente golpe. Avalie o contexto.`
+      );
+    }
+
+    function goToNextOrFinish() {
+      playSound("next");
+
+      if (currentEmailPos < emails.length - 1) {
+        loadEmail(currentEmailPos + 1);
+      } else {
+        showFinalSummary();
+      }
+    }
+
+    // ==========================
+    // Ranking
+    // ==========================
+    function getRank(score, maxScore) {
+      const pct = maxScore > 0 ? score / maxScore : 0;
+      if (pct >= 0.90) return { icon:'🏆', label:'ANTI-PHISHING EXPERT', color:'var(--accent)', cls:'expert' };
+      if (pct >= 0.70) return { icon:'⚡', label:'Especialista',          color:'var(--accent)', cls:'' };
+      if (pct >= 0.50) return { icon:'🔒', label:'Defensor',              color:'var(--ink)',    cls:'' };
+      if (pct >= 0.30) return { icon:'🛡',  label:'Aprendiz',              color:'var(--warning)',cls:'' };
+      return                  { icon:'🎯', label:'Alvo Fácil',            color:'var(--danger)', cls:'' };
+    }
+
+    function showFinalSummary() {
+      const totalAnalyzed = totalItemsGlobal;
+      const correctPhishing = confusion.phishing.phishing;
+      const correctNeutral  = confusion.neutral.neutral;
+      const totalTruthPhishing = confusion.phishing.phishing + confusion.phishing.neutral;
+      const totalTruthNeutral  = confusion.neutral.phishing  + confusion.neutral.neutral;
+      const precisionOverall = totalAnalyzed > 0 ? ((correctPhishing + correctNeutral) / totalAnalyzed) * 100 : 0;
+      const missPhishing = totalTruthPhishing - correctPhishing;
+      const overCautious = confusion.neutral.phishing;
+      const maxScore = totalTruthPhishing * 3 + totalTruthNeutral * 1;
+
+      const tips = [];
+      if (missPhishing > 0) {
+        tips.push(`Você deixou passar <strong>${missPhishing}</strong> sinal(is) de phishing. Revise especialmente <strong>domínios, links e pedidos de senha/dados sensíveis</strong>.`);
+      } else {
+        tips.push("Você identificou corretamente todos os sinais de phishing. Muito bom!");
+      }
+      if (overCautious > 0) {
+        tips.push(`Você classificou <strong>${overCautious}</strong> trecho(s) neutro(s) como phishing. Avalie contexto e ausência de pressão antes de classificar.`);
+      }
+      if (correctNeutral > 0) {
+        tips.push("Você reconheceu trechos neutros/legítimos - ótimo, isso evita falsos positivos.");
+      }
+
+      // Rank
+      const rank = getRank(totalScore, maxScore);
+      const rankEl = document.getElementById('finale-rank-el');
+      rankEl.textContent = rank.icon + ' ' + rank.label;
+      rankEl.style.color = rank.color;
+      rankEl.className = 'finale-rank ' + rank.cls;
+      document.getElementById('finale-score-num').textContent = totalScore;
+
+      const summaryHTML = `
+        <div class="finale-section">
+          <h3>Resultado</h3>
+          <ul>
+            <li>E-mails analisados: <strong>${emails.length}</strong></li>
+            <li>Itens classificados: <strong>${totalAnalyzed}</strong></li>
+            <li>Acertos: <strong>${correctPhishing + correctNeutral}</strong> / ${totalAnalyzed}</li>
+            <li>Precisão: <strong>${precisionOverall.toFixed(1)}%</strong></li>
+            <li>Sinais de phishing corretos: <strong>${correctPhishing}</strong> de ${totalTruthPhishing}</li>
+            <li>Neutros corretos: <strong>${correctNeutral}</strong> de ${totalTruthNeutral}</li>
+          </ul>
+        </div>
+        <div class="finale-section tips">
+          <h3>Pontos de Atenção</h3>
+          <ul>${tips.map(t => `<li>${t}</li>`).join("")}</ul>
+        </div>
+      `;
+
+      finalSummary.innerHTML = summaryHTML;
+
+      game.classList.add("hidden");
+      intro.classList.add("hidden");
+      finalScreen.classList.remove("hidden");
+      const pb = document.getElementById('progress-bar');
+      if (pb) pb.style.width = '100%';
+
+      if (rank.cls === 'expert') {
+        setTimeout(()=>{ playBeep(660,.1); setTimeout(()=>playBeep(880,.1),150); setTimeout(()=>playBeep(1100,.15),300); }, 400);
+      }
+
+      concludeBtn.classList.add("hidden");
+    }
+
+    function handleConclude() {
+      if (answeredItemsInEmail < totalItemsInEmail) {
+        setFeedback(
+          "bad",
+          "Ainda falta coisa…",
+          `Você classificou <strong>${answeredItemsInEmail}</strong> de <strong>${totalItemsInEmail}</strong> trechos deste e-mail. Continue clicando nos itens destacados até analisar todos.`
+        );
+        return;
+      }
+
+      setFeedback(
+        "good",
+        "Análise deste e-mail concluída!",
+        "Você classificou todos os trechos deste e-mail. Avançando para o próximo exemplo."
+      );
+      goToNextOrFinish();
+    }
+
+    function initGame() {
+      emailOrder = emails.map((_, i) => i);
+      shuffle(emailOrder);
+
+      currentEmailPos = 0;
+      totalScore = 0;
+      totalItemsGlobal = 0;
+      totalWrongAnswers = 0;
+      resetConfusion();
+
+      scoreSpan.textContent = "0";
+
+      finalScreen.classList.add("hidden");
+      intro.classList.add("hidden");
+      game.classList.remove("hidden");
+      concludeBtn.classList.remove("hidden");
+
+      loadEmail(0);
+    }
+
+    function applySoundState(on) {
+      soundOn = !!on;
+      soundToggleBtn.textContent = soundOn ? "🔊" : "🔇";
+      try { localStorage.setItem("phishGameSound", soundOn ? "on" : "off"); } catch (e) {}
+    }
+
+    (function initSound() {
+      let savedSound = null;
+      try { savedSound = localStorage.getItem("phishGameSound"); } catch (e) {}
+      applySoundState(savedSound !== "off");
+    })();
+
+    startBtn.addEventListener("click", () => {
+      initGame();
+    });
+
+    hintBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      handleHint();
+    });
+
+    concludeBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      handleConclude();
+    });
+
+    playAgainBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const pb = document.getElementById('progress-bar');
+      if (pb) pb.style.width = '0%';
+      setFeedback("okinfo", "Novo jogo!", "Boa sorte dessa vez. Com certeza o aprendizado da última vai te ajudar!");
+      initGame();
+    });
+
+    choiceButtons.forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const choice = btn.dataset.choice;
+        applyChoice(choice);
+      });
+    });
+
+    choiceClose.addEventListener("click", (e) => {
+      e.stopPropagation();
+      closeChoicePopup();
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!choicePopup.classList.contains("hidden")) {
+        if (!choicePopup.contains(e.target)) {
+          closeChoicePopup();
+        }
+      }
+    });
+
+    soundToggleBtn.addEventListener("click", () => {
+      applySoundState(!soundOn);
+    });
+  </script>
+</body>
+</html>

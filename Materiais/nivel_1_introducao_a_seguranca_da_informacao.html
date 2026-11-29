@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Nível 1 — Introdução à Segurança da Informação</title>
+  <meta name="description" content="Página gamificada: Introdução à Segurança da Informação (CIA, riscos, controles, normas e boas práticas) com quiz." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Press+Start+2P&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg: #1a1a1a;
+      --panel:#121932;
+      --panel-2:#0f1530;
+      --accent:#64ffda;
+      --accent-2:#00e5a8;
+      --ink:#e6f1ff;
+      --muted:#90a3bf;
+      --danger:#ff6b6b;
+      --ok:#7CFC00;
+      --warning:#ffd166;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; color:var(--ink); background:var(--bg);
+      font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background-image: radial-gradient(ellipse at 20% 0%, rgba(100,255,218,0.05) 0 60%, transparent 60%),
+                        radial-gradient(ellipse at 120% 10%, rgba(0,229,168,0.05) 0 60%, transparent 60%),
+                        linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px),
+                        linear-gradient(0deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+      background-size: auto, auto, 32px 32px, 32px 32px;
+    }
+    .wrap{
+      display:grid; grid-template-columns: 280px 1fr; gap:24px; max-width:1200px; margin:0 auto; padding:24px;
+    }
+    @media (max-width: 900px){ .wrap{ grid-template-columns: 1fr; } .toc{ position:static; top:auto; } }
+
+    .pixel-card{
+      background:linear-gradient(180deg, var(--panel) 0%, var(--panel-2) 100%);
+      border:4px solid #1f2a4a; border-radius:18px; box-shadow:0 0 0 3px #0c132a, 0 10px 24px rgba(0,0,0,.45);
+      padding:20px;
+    }
+    .pixel-title{ font-family:'Press Start 2P', system-ui; letter-spacing:0.5px; }
+
+    header.hero{
+      padding:28px 24px 0; max-width:1200px; margin:0 auto;
+    }
+    .badge{ display:inline-flex; gap:8px; align-items:center; font-size:12px; color:#0a1733; background:var(--accent); padding:8px 10px; border-radius:12px; font-weight:700; box-shadow:0 3px 0 #0fd1a4; }
+    .title{ font-family:'Press Start 2P', system-ui; font-size: clamp(22px, 3vw, 40px); line-height:1.2; margin:16px 0 8px; }
+    .subtitle{ color:var(--muted); margin:0 0 8px; font-size:15px; }
+    .xp{ font-size:12px; color:var(--accent-2); text-transform:uppercase; letter-spacing:.12em; }
+
+    .toc{ position:sticky; top:16px; height:fit-content; }
+    .toc h3{ margin:0 0 12px; font-size:13px; text-transform:uppercase; letter-spacing:.14em; color:var(--muted); }
+    .toc a{ display:block; color:var(--ink); text-decoration:none; padding:10px 12px; border-radius:12px; font-size:14px; }
+    .toc a:hover{ background:#1b2447; }
+
+    section h2{ font-family:'Press Start 2P', system-ui; font-size:18px; letter-spacing:.04em; margin:0 0 12px; }
+    section p{ color:#d7e3ff; line-height:1.7; margin:0 0 12px; }
+    ul{ margin:0 0 12px 18px; }
+
+    .kv{ display:grid; grid-template-columns: 1fr 1fr; gap:16px; }
+    @media (max-width: 800px){ .kv{ grid-template-columns: 1fr; } }
+
+    .pill{ display:inline-flex; align-items:center; gap:10px; font-size:13px; color:#0a1733; background:var(--warning); padding:8px 12px; border-radius:999px; font-weight:700; }
+    .check{ display:inline-block; width:10px; height:10px; background:var(--ok); box-shadow:0 0 0 3px #0a1733 inset; }
+
+    .grid{ display:grid; grid-template-columns: repeat(3, 1fr); gap:16px; }
+    @media (max-width: 1000px){ .grid{ grid-template-columns: 1fr; } }
+
+    .chip{ display:inline-flex; gap:6px; align-items:center; padding:6px 10px; background:#0f2240; border:1px solid #243458; color:#b5c8ff; border-radius:999px; font-size:12px; }
+
+    .cta {
+      display:inline-flex; align-items:center; gap:10px; font-weight:700; color:#0a1733; background:var(--accent); padding:12px 16px; border-radius:14px; text-decoration:none; box-shadow:0 4px 0 #0fd1a4; transition: transform .04s ease; }
+    .cta:active{ transform: translateY(2px); box-shadow:0 2px 0 #0fd1a4; }
+    .btn-next{display:inline-flex; align-items:center; gap:10px; font-family:'Press Start 2P',system-ui;
+      font-size:13px; color:#0a1733; background:var(--accent); text-decoration:none;
+      padding:14px 24px; border-radius:14px; border:none; cursor:pointer;
+      box-shadow:0 4px 0 #0fd1a4, 0 8px 24px rgba(100,255,218,.18);
+      transition:transform .1s, box-shadow .1s;}
+    .btn-next:hover{transform:translateY(-2px); box-shadow:0 6px 0 #0fd1a4, 0 12px 28px rgba(100,255,218,.25);}
+    .btn-next:active{transform:translateY(2px); box-shadow:0 2px 0 #0fd1a4;}
+    .btn-wrap{display:flex; flex-direction:column; align-items:flex-end; margin-top:24px;}
+
+    .cia {
+      display: grid; grid-template-columns: 1fr; gap: 12px;}
+    @media (max-width: 900px){ .cia{ grid-template-columns: 1fr; } }
+
+    .cia .pixel-card{ border-color:#1e315b; }
+    .cia h3{ margin:0 0 6px; font-family:'Press Start 2P'; font-size:14px; }
+
+    .normas li{ margin: 6px 0; }
+
+    footer{ text-align:center; color:var(--muted); padding:40px 0 60px; }
+
+    .mt16{ margin-top:16px; }
+    .mt24{ margin-top:24px; }
+    .mt32{ margin-top:32px; }
+    .mb0{ margin-bottom:0; }
+    .center{ display:flex; gap:12px; align-items:center; }
+    .right{ text-align:right; }
+    .muted{ color:var(--muted); }
+    .small{ font-size:12px; }
+    .sep{ height:1px; background:#1b2c52; margin:16px 0; opacity:.7; }
+    .kbd{ font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; background:#0e1834; border:1px solid #23335b; padding:2px 6px; border-radius:6px; }
+
+    .btn-new-tab-hint{text-align:right; font-size:11px; color:var(--muted); margin:6px 0 0; opacity:.8;}
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <span class="badge">🎮 Nível 1 · Fundamentos</span>
+    <h1 class="title">Introdução à Segurança da Informação</h1>
+    <p class="subtitle">Compreenda os princípios centrais da segurança da informação, reconheça riscos frequentes e relacione controles básicos a situações do cotidiano digital.</p>
+    <div class="xp">Objetivo: construir a base conceitual do curso</div>
+  </header>
+
+  <main class="wrap">
+    <aside class="toc pixel-card">
+      <h3 class="pixel-title">Mapa da Fase</h3>
+      <nav>
+        <a href="#definicao">1. O que é Segurança da Informação?</a>
+        <a href="#cia">2. Tríade CIA</a>
+        <a href="#riscos">3. Ameaças Comuns</a>
+        <a href="#normas">4. Normas e Conformidade</a>
+        <a href="#boas">5. Boas Práticas</a>
+        <a href="#glossario">6. Glossário</a>
+        <a href="#fontes">7. Fontes</a>
+      </nav>
+      <div class="sep"></div>
+      <div class="small muted">Dica: use <span class="kbd">Ctrl</span> + <span class="kbd">F</span> para localizar conceitos durante a leitura.</div>
+    </aside>
+
+    <div class="content">
+      <section id="definicao" class="pixel-card">
+        <h2>1) O que é Segurança da Informação?</h2>
+        <p>
+          Segurança da informação é o conjunto de medidas adotadas para proteger informações e sistemas contra acesso, uso, divulgação, alteração, interrupção ou destruição não autorizados. Em termos práticos, isso significa preservar dados acadêmicos, bancários, pessoais e corporativos para que permaneçam corretos, acessíveis quando necessários e restritos a quem realmente deve utilizá-los.
+        </p>
+        <p>
+          Esse tema não se limita a ferramentas técnicas. Ele envolve pessoas, processos e tecnologia. Uma senha reutilizada em diferentes serviços, o compartilhamento descuidado de arquivos em nuvem ou a abertura de um link enviado com urgência aparente são exemplos de situações cotidianas que afetam diretamente a segurança da informação. Por isso, compreender os princípios básicos da área é um passo necessário antes de estudar ataques específicos, como o phishing.
+        </p>
+        <div class="kv">
+          <div class="pixel-card">
+            <strong>Objetivos</strong>
+            <ul>
+              <li>Reduzir riscos a níveis compatíveis com a realidade da organização ou do usuário</li>
+              <li>Preservar a continuidade de estudo, trabalho, comunicação e serviços digitais</li>
+              <li>Proteger informações, dispositivos, contas e processos de uso diário</li>
+            </ul>
+          </div>
+          <div class="pixel-card">
+            <strong>Escopo típico</strong>
+            <ul>
+              <li>Dados em repouso, em trânsito e em uso</li>
+              <li>Dispositivos, redes, aplicações, contas e serviços conectados</li>
+              <li>Políticas, rotinas, treinamento e resposta a incidentes</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section id="cia" class="pixel-card mt24">
+        <h2>2) Tríade CIA</h2>
+        <div class="cia">
+          <div class="pixel-card">
+            <h3>Confidencialidade</h3>
+            <p>A confidencialidade diz respeito à restrição de acesso à informação. Um dado confidencial não deve ser visto por qualquer pessoa, mas apenas por usuários, sistemas ou processos autorizados. Senhas, documentos pessoais, resultados acadêmicos, mensagens privadas e dados financeiros dependem desse princípio. Controles como autenticação, gestão de permissões e criptografia existem justamente para reduzir o risco de exposição indevida.</p>
+          </div>
+          <div class="pixel-card">
+            <h3>Integridade</h3>
+            <p>A integridade está relacionada à exatidão e à completude da informação. Um dado íntegro não foi alterado sem autorização nem corrompido por erro, falha ou ação maliciosa. Em um contexto simples, isso significa confiar que um boleto, uma nota, um arquivo enviado ou um cadastro armazenado continuam corretos. Logs, controle de versões, assinaturas digitais e mecanismos de validação ajudam a sustentar esse princípio.</p>
+          </div>
+          <div class="pixel-card">
+            <h3>Disponibilidade</h3>
+            <p>A disponibilidade garante que sistemas, serviços e informações possam ser acessados no momento em que são necessários. Não basta proteger um sistema se ele ficar indisponível em uma matrícula, em um pagamento, em uma entrega de atividade ou em uma operação de trabalho. Backups, redundância, manutenção, monitoramento e planos de recuperação contribuem para manter a informação utilizável por usuários autorizados.</p>
+          </div>
+        </div>
+        <div class="mt16 chip">🎯 Meta da fase: relacionar cada risco a pelo menos um impacto sobre confidencialidade, integridade ou disponibilidade.</div>
+      </section>
+
+      <section id="riscos" class="pixel-card mt24">
+        <h2>3) Ameaças Comuns</h2>
+        <div class="grid">
+          <div class="pixel-card">
+            <h3>🎣 Phishing &amp; Engenharia Social</h3>
+            <p>Mensagens, páginas ou contatos que tentam manipular o usuário para obter credenciais, dados pessoais ou pagamentos. O ataque costuma explorar urgência, autoridade aparente e familiaridade com marcas conhecidas.</p>
+            <p>Sinais observáveis: pedido inesperado, link incompatível com o remetente, erro de contexto, pressão por rapidez ou anexo não solicitado.</p>
+            <span class="chip">Mitigação: verificação + MFA + reporte rápido</span>
+          </div>
+          <div class="pixel-card">
+            <h3>🦠 Malware &amp; Ransomware</h3>
+            <p>Códigos maliciosos podem espionar, furtar dados, alterar o funcionamento do dispositivo ou bloquear arquivos para exigir pagamento. A infecção pode ocorrer por anexo, programa adulterado, site comprometido ou exploração de falhas.</p>
+            <p>Vetores comuns: download de origem duvidosa, macros maliciosas, pendrives desconhecidos e softwares desatualizados.</p>
+            <span class="chip">Mitigação: atualização + EDR/antimalware + backup</span>
+          </div>
+          <div class="pixel-card">
+            <h3>🔑 Vazamento de Credenciais</h3>
+            <p>Usuários expõem contas quando reutilizam senhas, escolhem combinações fracas ou inserem dados em páginas falsas. Uma única credencial comprometida pode permitir acesso em cascata a e-mail, redes sociais, bancos e ambientes acadêmicos.</p>
+            <p>O problema se agrava quando a mesma senha é usada em vários serviços.</p>
+            <span class="chip">Mitigação: senhas únicas + gestor + MFA</span>
+          </div>
+          <div class="pixel-card">
+            <h3>🌐 Exposição de Serviços</h3>
+            <p>Aplicações e recursos disponibilizados na internet sem configuração adequada podem ampliar a superfície de ataque. Portas abertas, armazenamento em nuvem mal configurado e acessos remotos mal protegidos aumentam a chance de abuso.</p>
+            <p>Nem toda exposição é erro, mas toda exposição precisa ser controlada e justificada.</p>
+            <span class="chip">Mitigação: hardening + revisão periódica</span>
+          </div>
+          <div class="pixel-card">
+            <h3>👥 Erro Humano</h3>
+            <p>Falhas não intencionais continuam sendo uma causa frequente de incidentes: envio de arquivo para a pessoa errada, configuração indevida de compartilhamento, armazenamento inseguro de senha ou clique impulsivo em aviso falso.</p>
+            <p>Esse risco não se resolve apenas com culpa individual, mas com orientação, processo e barreiras de segurança bem definidas.</p>
+            <span class="chip">Mitigação: treinamento + revisão + menor privilégio</span>
+          </div>
+          <div class="pixel-card">
+            <h3>🧩 Terceiros</h3>
+            <p>Serviços externos, plugins, fornecedores e integrações também influenciam a segurança. Quando uma conta conectada, biblioteca ou parceiro falha, o impacto pode alcançar quem depende daquele ecossistema.</p>
+            <p>Por isso, segurança da informação também envolve avaliar confiança, necessidade de acesso e condições de uso de terceiros.</p>
+            <span class="chip">Mitigação: avaliação de risco + contrato + revisão de acesso</span>
+          </div>
+        </div>
+      </section>
+
+      <section id="normas" class="pixel-card mt24 normas">
+        <h2>4) Normas e Conformidade</h2>
+        <ul>
+          <li><strong>ISO/IEC 27001</strong>: estabelece requisitos para criar, manter e melhorar continuamente um Sistema de Gestão de Segurança da Informação (SGSI). É uma referência importante para gestão de risco, governança e definição de controles.</li>
+          <li><strong>ISO/IEC 27002</strong>: funciona como guia de boas práticas para seleção, implementação e aperfeiçoamento de controles de segurança da informação.</li>
+          <li><strong>LGPD (Brasil)</strong>: regula o tratamento de dados pessoais no país e exige atenção a princípios, bases legais, direitos dos titulares e medidas de segurança proporcionais ao risco.</li>
+          <li><strong>NIST CSF 2.0</strong>: oferece uma estrutura de referência para gerenciar risco de segurança cibernética em organizações de diferentes portes e contextos.</li>
+          <li><strong>NIST SP 800-53 e CIS Controls</strong>: reúnem catálogos e conjuntos priorizados de controles e salvaguardas usados para fortalecer ambientes digitais e orientar programas de segurança.</li>
+        </ul>
+      </section>
+
+      <section id="boas" class="pixel-card mt24">
+        <h2>5) Boas Práticas</h2>
+        <ul>
+          <li>Ative <strong>MFA</strong> sempre que possível, especialmente em e-mail, redes sociais, serviços bancários e ambientes acadêmicos.</li>
+          <li>Use senhas únicas e longas; quando necessário, recorra a um gestor de senhas em vez de repetir combinações fáceis de lembrar.</li>
+          <li>Mantenha sistema operacional, navegador, aplicativos e extensões atualizados para reduzir exposição a falhas conhecidas.</li>
+          <li>Desconfie de urgências artificiais, pedidos de recadastro, cobranças inesperadas e anexos fora de contexto.</li>
+          <li>Faça <strong>backup</strong> periódico dos arquivos importantes e verifique se a restauração realmente funciona.</li>
+          <li>Bloqueie a tela, proteja o dispositivo com autenticação e evite instalar software de procedência duvidosa.</li>
+          <li>Quando perceber algo suspeito, interrompa a ação e reporte rapidamente ao canal responsável. Resposta precoce reduz dano.</li>
+        </ul>
+      </section>
+
+      <section id="glossario" class="pixel-card mt24">
+        <h2>6) Glossário Rápido</h2>
+        <ul>
+          <li><strong>CIA</strong>: sigla para Confidencialidade, Integridade e Disponibilidade, princípios centrais da segurança da informação.</li>
+          <li><strong>MFA</strong>: autenticação multifator; exige dois ou mais fatores de verificação para confirmar a identidade do usuário.</li>
+          <li><strong>Backup</strong>: cópia de segurança usada para recuperar dados após perda, corrupção ou indisponibilidade.</li>
+          <li><strong>Patch</strong>: correção liberada para ajustar falhas, vulnerabilidades ou problemas de funcionamento em software.</li>
+          <li><strong>EDR</strong>: tecnologia de detecção e resposta em endpoints, voltada ao monitoramento e à reação a comportamentos suspeitos em dispositivos.</li>
+        </ul>
+      </section>
+
+      <section id="fontes" class="pixel-card mt24">
+        <h2>7) Fontes</h2>
+        <p>Referências utilizadas nesta página:</p>
+        <ul>
+          <li>NIST. <em>Glossary</em>: Information Security; Confidentiality; Integrity; Availability; Endpoint Detection and Response.</li>
+          <li>NIST. <em>Cybersecurity Framework (CSF) 2.0</em>, 2024.</li>
+          <li>NIST. <em>SP 800-53 Rev. 5: Security and Privacy Controls for Information Systems and Organizations</em>.</li>
+          <li>CISA. <em>Cyber Essentials</em>.</li>
+          <li>CISA. <em>Multifactor Authentication</em> e <em>Implementing Phishing-Resistant MFA</em>.</li>
+          <li>CERT.br. <em>Cartilha de Segurança para Internet</em>, fascículos <em>Phishing e Outros Golpes</em> e <em>Códigos Maliciosos</em>.</li>
+          <li>ISO. <em>ISO/IEC 27001:2022</em> e <em>ISO/IEC 27002:2022</em>.</li>
+          <li>Brasil. Lei nº 13.709/2018. <em>Lei Geral de Proteção de Dados Pessoais (LGPD)</em>.</li>
+          <li>Center for Internet Security. <em>CIS Critical Security Controls</em>, versão 8.1.</li>
+          <li>APWG. <em>Phishing Activity Trends Report</em>, relatórios recentes de tendências.</li>
+        </ul>
+      </section>
+
+      <footer class="mt32">
+        <div class="btn-wrap">
+          <button class="btn-next" onclick="window.top.location.href='https://sophia.ct.utfpr.edu.br/mod/lesson/view.php?id=2061'">Concluir Nível ▶</button>
+        <p class="btn-new-tab-hint">↙ Abre na guia atual</p>
+        </div>
+      </footer>
+    </div>
+  </main>
+</body>
+</html>

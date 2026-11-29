@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Introdução e Sumário do Curso</title>
+  <meta name="description" content="Página gamificada de introdução e sumário do curso sobre phishing e engenharia social." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Press+Start+2P&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#1a1a1a; --panel:#121932; --panel-2:#0f1530; --accent:#64ffda; --accent-2:#00e5a8;
+      --ink:#e6f1ff; --muted:#90a3bf; --danger:#ff6b6b; --ok:#7CFC00; --warning:#ffd166;
+    }
+    *{box-sizing:border-box} html,body{height:100%}
+    body{
+      margin:0; color:var(--ink); background:var(--bg);
+      font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background-image:
+        radial-gradient(ellipse at 20% 0%, rgba(100,255,218,.05) 0 60%, transparent 60%),
+        radial-gradient(ellipse at 120% 10%, rgba(0,229,168,.05) 0 60%, transparent 60%),
+        linear-gradient(90deg, rgba(255,255,255,.02) 1px, transparent 1px),
+        linear-gradient(0deg, rgba(255,255,255,.02) 1px, transparent 1px);
+      background-size:auto, auto, 32px 32px, 32px 32px;
+    }
+    .wrap{display:grid; grid-template-columns:280px 1fr; gap:24px; max-width:1200px; margin:0 auto; padding:24px;}
+    @media(max-width:900px){.wrap{grid-template-columns:1fr;} .toc{position:static;}}
+
+    .pixel-card{background:linear-gradient(180deg,var(--panel) 0%,var(--panel-2) 100%);
+      border:4px solid #1f2a4a; border-radius:18px; box-shadow:0 0 0 3px #0c132a,0 10px 24px rgba(0,0,0,.45); padding:20px;}
+    .pixel-title{font-family:'Press Start 2P',system-ui; letter-spacing:.5px;}
+    header.hero{padding:28px 24px 0; max-width:1200px; margin:0 auto;}
+    .badge{display:inline-flex; gap:8px; align-items:center; font-size:12px; color:#0a1733; background:var(--accent);
+      padding:8px 10px; border-radius:12px; font-weight:700; box-shadow:0 3px 0 #0fd1a4;}
+    .title{font-family:'Press Start 2P',system-ui; font-size:clamp(22px,3vw,40px); line-height:1.2; margin:16px 0 8px;}
+    .subtitle{color:var(--muted); margin:0 0 8px; font-size:15px;}
+    .xp{font-size:12px; color:var(--accent); text-transform:uppercase; letter-spacing:.12em;}
+
+    .toc{position:sticky; top:16px; height:fit-content;}
+    .toc h3{margin:0 0 12px; font-size:13px; text-transform:uppercase; letter-spacing:.14em; color:var(--muted);}
+    .toc a{display:block; color:var(--ink); text-decoration:none; padding:10px 12px; border-radius:12px; font-size:14px;}
+    .toc a:hover{background:#1b2447;}
+
+    section h2{font-family:'Press Start 2P',system-ui; font-size:18px; letter-spacing:.04em; margin:0 0 12px;}
+    section h3{margin:0 0 10px; font-size:16px; color:var(--ink);}
+    section p{color:#d7e3ff; line-height:1.7; margin:0 0 12px;}
+    ul{margin:0 0 12px 18px;}
+    li{margin:0 0 8px; color:#d7e3ff;}
+
+    .grid{display:grid; grid-template-columns:repeat(2,1fr); gap:16px;}
+    @media(max-width:900px){.grid{grid-template-columns:1fr;}}
+
+    .chip{display:inline-flex; gap:6px; align-items:center; padding:6px 10px; background:#0f2240; border:1px solid #243458;
+      color:#b5c8ff; border-radius:999px; font-size:12px;}
+    .check{display:inline-block; width:10px; height:10px; background:var(--ok); box-shadow:0 0 0 3px #0a1733 inset;}
+    .indicator{background:rgba(255,255,255,.04); padding:10px; border-radius:10px; border:1px solid rgba(255,255,255,.03);}
+    .level-card{height:100%;}
+    .level-card p:last-child{margin-bottom:0;}
+
+    footer{text-align:center; color:var(--muted); padding:40px 0 60px;}
+    .mt24{margin-top:24px;} .mt32{margin-top:32px;} .sep{height:1px; background:#1b2c52; margin:16px 0; opacity:.7;}
+    .small{font-size:12px;} .muted{color:var(--muted);}
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <span class="badge">🎮 Tutorial · Sumário do Curso</span>
+    <h1 class="title">Introdução ao Curso de Phishing</h1>
+    <p class="subtitle">Uma visão geral da trilha de aprendizagem, dos conteúdos abordados e da progressão entre os módulos.</p>
+    <div class="xp">Objetivo: apresentar a estrutura do curso e preparar o participante para a jornada completa</div>
+  </header>
+
+  <main class="wrap">
+    <aside class="toc pixel-card">
+      <h3 class="pixel-title">Mapa do Curso</h3>
+      <nav>
+        <a href="#introducao">1. Introdução</a>
+        <a href="#preteste">2. Pré-teste</a>
+        <a href="#nivel1">3. Nível 1</a>
+        <a href="#nivel2">4. Nível 2</a>
+        <a href="#nivel3">5. Nível 3</a>
+        <a href="#nivel4">6. Nível 4</a>
+        <a href="#nivel5">7. Nível 5</a>
+        <a href="#nivel6">8. Nível 6</a>
+        <a href="#nivel7">9. Nível 7</a>
+        <a href="#nivel8">10. Nível 8</a>
+        <a href="#jogos">11. Jogos</a>
+        <a href="#bossfight">12. BossFight</a>
+      </nav>
+    </aside>
+
+    <div class="content">
+      <section id="introducao" class="pixel-card">
+        <h2>1) Introdução</h2>
+        <p>
+          Este curso foi desenvolvido com o objetivo de apresentar, de forma clara e progressiva, os principais conceitos relacionados ao phishing e à engenharia social, abordando como esses ataques ocorrem, quais são seus principais vetores e de que maneira podem ser identificados e evitados no cotidiano digital. Ao longo dos módulos, serão explorados temas como os diferentes tipos de phishing, a análise de e-mails suspeitos, a identificação de links e páginas falsas, os riscos associados a anexos maliciosos e, por fim, as boas práticas de segurança e resposta a incidentes. A proposta é conduzir o participante desde os fundamentos até a aplicação prática, permitindo não apenas compreender os mecanismos desses ataques, mas também desenvolver uma postura crítica e preventiva diante de situações reais.
+        </p>
+      </section>
+
+      <section id="preteste" class="pixel-card mt24">
+        <h2>2) Pré-teste</h2>
+        <p>
+          Antes de iniciar os materiais do curso, o participante responde a um questionário de pré-teste. O objetivo é registrar o nível de conhecimento inicial sobre phishing e segurança da informação, servindo como linha de base para a comparação com o desempenho obtido ao final da trilha. O pré-teste não tem caráter eliminatório e não exige nenhum conhecimento prévio.
+        </p>
+        <div class="chip">Aplicado antes do início dos materiais</div>
+      </section>
+
+      <section class="pixel-card mt24">
+        <h2>3) Estrutura do Curso</h2>
+        <div class="grid">
+          <div id="nivel1" class="pixel-card level-card">
+            <h3>Nível 1 – Introdução à Segurança da Informação</h3>
+            <ul>
+              <li>Conceitos básicos e importância da segurança da informação</li>
+              <li>Princípios: Confidencialidade, Integridade e Disponibilidade</li>
+            </ul>
+            <p class="muted small">Base conceitual para compreender por que a proteção de dados, sistemas e usuários é essencial.</p>
+          </div>
+
+          <div id="nivel2" class="pixel-card level-card">
+            <h3>Nível 2 – Introdução ao Phishing</h3>
+            <ul>
+              <li>O que é phishing e como ele funciona</li>
+              <li>Tipos comuns de ataques de phishing</li>
+            </ul>
+            <p class="muted small">Panorama inicial sobre a fraude, seus objetivos e as formas mais frequentes de abordagem.</p>
+          </div>
+
+          <div id="nivel3" class="pixel-card level-card">
+            <h3>Nível 3 – Tipos de Phishing</h3>
+            <ul>
+              <li>Email phishing, spear phishing, whaling, smishing e vishing</li>
+              <li>Indicadores observáveis e medidas de mitigação por tipo</li>
+            </ul>
+            <p class="muted small">Exploração detalhada dos principais vetores de phishing, com foco em diferenças operacionais e sinais de identificação.</p>
+          </div>
+
+          <div id="nivel4" class="pixel-card level-card">
+            <h3>Nível 4 – Engenharia Social</h3>
+            <ul>
+              <li>Manipulação psicológica e persuasão</li>
+              <li>Perfis de vítimas e estratégias de ataque</li>
+            </ul>
+            <p class="muted small">Discussão sobre os mecanismos comportamentais explorados pelos atacantes para induzir erro e confiança indevida.</p>
+          </div>
+
+          <div id="nivel5" class="pixel-card level-card">
+            <h3>Nível 5 – Anatomia de um E-mail de Phishing</h3>
+            <ul>
+              <li>Identificação de cabeçalhos suspeitos</li>
+              <li>Análise de remetentes, corpo e assinaturas</li>
+            </ul>
+            <p class="muted small">Leitura crítica dos elementos que compõem mensagens fraudulentas e dos sinais observáveis no e-mail.</p>
+          </div>
+
+          <div id="nivel6" class="pixel-card level-card">
+            <h3>Nível 6 – Links, URLs e Páginas Falsas</h3>
+            <ul>
+              <li>Verificação de endereços e domínios</li>
+              <li>Ferramentas e técnicas de checagem</li>
+            </ul>
+            <p class="muted small">Aprendizado voltado à identificação de domínios enganosos, URLs manipuladas e páginas de captura de credenciais.</p>
+          </div>
+
+          <div id="nivel7" class="pixel-card level-card">
+            <h3>Nível 7 – Anexos e Payloads</h3>
+            <ul>
+              <li>Tipos de arquivos maliciosos</li>
+              <li>Execução, infecção e prevenção</li>
+            </ul>
+            <p class="muted small">Abordagem dos riscos associados a anexos maliciosos e das formas básicas de prevenção contra sua execução.</p>
+          </div>
+
+          <div id="nivel8" class="pixel-card level-card">
+            <h3>Nível 8 – Boas Práticas e Resposta a Incidente Pessoal</h3>
+            <ul>
+              <li>Como reagir a tentativas de phishing</li>
+              <li>Procedimentos de reporte e mitigação</li>
+            </ul>
+            <p class="muted small">Consolidação de hábitos seguros e das ações imediatas esperadas diante de suspeita de comprometimento.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="jogos" class="pixel-card mt24">
+        <h2>4) Jogos Interativos</h2>
+        <p>Após os materiais de leitura, três jogos reforçam os conteúdos por meio de mecânicas distintas, cada um com sistema de pontuação e feedback pedagógico imediato a cada interação.</p>
+        <div class="grid">
+          <div class="pixel-card level-card">
+            <h3>Jogo 1 – Identifique o Tipo de Phishing</h3>
+            <ul>
+              <li>Leitura de mensagens e classificação por tipo de ataque</li>
+              <li>Seis categorias: email phishing, spear, whaling, smishing, vishing e neutro</li>
+            </ul>
+            <p class="muted small">Treina o reconhecimento dos vetores estudados nos materiais por meio de exemplos variados.</p>
+          </div>
+          <div class="pixel-card level-card">
+            <h3>Jogo 2 – Análise de E-mail de Phishing</h3>
+            <ul>
+              <li>Identificação de elementos suspeitos em e-mails simulados</li>
+              <li>Cada trecho é classificado individualmente como legítimo ou suspeito</li>
+            </ul>
+            <p class="muted small">Foco no principal vetor de ataque: o e-mail fraudulento e seus componentes observáveis.</p>
+          </div>
+          <div class="pixel-card level-card">
+            <h3>Jogo 3 – História: Decisões sob Ataque</h3>
+            <ul>
+              <li>Tomada de decisão em cenários narrativos ramificados</li>
+              <li>Três cenários: e-mail bancário falso, smishing e spear phishing corporativo</li>
+            </ul>
+            <p class="muted small">O participante assume o papel de um funcionário recém-contratado e enfrenta situações reais de ataque com consequências visíveis para cada escolha.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="bossfight" class="pixel-card mt24">
+        <h2>5) BossFight – Teste Final</h2>
+        <p>
+          Ao final da trilha, o participante será desafiado em uma avaliação prática que integra os conteúdos trabalhados ao longo de todos os módulos. O objetivo é verificar a capacidade de reconhecer sinais de phishing, analisar cenários suspeitos e aplicar, de maneira articulada, os conhecimentos desenvolvidos durante o curso.
+        </p>
+        <div class="chip">Avaliação prática de todos os módulos</div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

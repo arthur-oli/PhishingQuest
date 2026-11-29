@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Nível 6 - Links, URLs e Páginas Falsas</title>
+  <meta name="description" content="Página gamificada: identificação de links maliciosos, URLs suspeitas e páginas falsas usadas em phishing." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Press+Start+2P&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#1a1a1a; --panel:#121932; --panel-2:#0f1530; --accent:#64ffda; --accent-2:#00e5a8;
+      --ink:#e6f1ff; --muted:#90a3bf; --danger:#ff6b6b; --ok:#7CFC00; --warning:#ffd166;
+    }
+    *{box-sizing:border-box} html,body{height:100%}
+    body{
+      margin:0; color:var(--ink); background:var(--bg);
+      font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background-image:
+        radial-gradient(ellipse at 20% 0%, rgba(100,255,218,.05) 0 60%, transparent 60%),
+        radial-gradient(ellipse at 120% 10%, rgba(0,229,168,.05) 0 60%, transparent 60%),
+        linear-gradient(90deg, rgba(255,255,255,.02) 1px, transparent 1px),
+        linear-gradient(0deg, rgba(255,255,255,.02) 1px, transparent 1px);
+      background-size:auto, auto, 32px 32px, 32px 32px;
+    }
+    .wrap{display:grid; grid-template-columns:280px 1fr; gap:24px; max-width:1200px; margin:0 auto; padding:24px;}
+    @media(max-width:900px){.wrap{grid-template-columns:1fr;} .toc{position:static;}}
+
+    .pixel-card{background:linear-gradient(180deg,var(--panel) 0%,var(--panel-2) 100%);
+      border:4px solid #1f2a4a; border-radius:18px; box-shadow:0 0 0 3px #0c132a,0 10px 24px rgba(0,0,0,.45); padding:20px;}
+    .pixel-title{font-family:'Press Start 2P',system-ui; letter-spacing:.5px;}
+    header.hero{padding:28px 24px 0; max-width:1200px; margin:0 auto;}
+    .badge{display:inline-flex; gap:8px; align-items:center; font-size:12px; color:#0a1733; background:var(--accent);
+      padding:8px 10px; border-radius:12px; font-weight:700; box-shadow:0 3px 0 #0fd1a4;}
+    .title{font-family:'Press Start 2P',system-ui; font-size:clamp(22px,3vw,40px); line-height:1.2; margin:16px 0 8px;}
+    .subtitle{color:var(--muted); margin:0 0 8px; font-size:15px;}
+    .xp{font-size:12px; color:var(--accent); text-transform:uppercase; letter-spacing:.12em;}
+
+    .toc{position:sticky; top:16px; height:fit-content;}
+    .toc h3{margin:0 0 12px; font-size:13px; text-transform:uppercase; letter-spacing:.14em; color:var(--muted);}
+    .toc a{display:block; color:var(--ink); text-decoration:none; padding:10px 12px; border-radius:12px; font-size:14px;}
+    .toc a:hover{background:#1b2447;}
+
+    section h2{font-family:'Press Start 2P',system-ui; font-size:18px; letter-spacing:.04em; margin:0 0 12px;}
+    section p{color:#d7e3ff; line-height:1.7; margin:0 0 12px;}
+    ul{margin:0 0 12px 18px;}
+
+    .grid{display:grid; grid-template-columns:repeat(2,1fr); gap:16px;}
+    @media(max-width:900px){.grid{grid-template-columns:1fr;}}
+
+    .chip{display:inline-flex; gap:6px; align-items:center; padding:6px 10px; background:#0f2240; border:1px solid #243458;
+      color:#b5c8ff; border-radius:999px; font-size:12px;}
+    .check{display:inline-block; width:10px; height:10px; background:var(--ok); box-shadow:0 0 0 3px #0a1733 inset;}
+    .indicator{background:rgba(255,255,255,.04); padding:10px; border-radius:10px; border:1px solid rgba(255,255,255,.03);}
+    .kbd{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
+      background:#0e1834; border:1px solid #23335b; padding:2px 6px; border-radius:6px;}
+
+    footer{text-align:center; color:var(--muted); padding:40px 0 60px;}
+    .mt24{margin-top:24px;} .mt32{margin-top:32px;} .sep{height:1px; background:#1b2c52; margin:16px 0; opacity:.7;}
+    .small{font-size:12px;} .muted{color:var(--muted);}
+    .btn-next{display:inline-flex; align-items:center; gap:10px; font-family:'Press Start 2P',system-ui;
+      font-size:13px; color:#0a1733; background:var(--accent); text-decoration:none;
+      padding:14px 24px; border-radius:14px; border:none; cursor:pointer;
+      box-shadow:0 4px 0 #0fd1a4, 0 8px 24px rgba(100,255,218,.18);
+      transition:transform .1s, box-shadow .1s;}
+    .btn-next:hover{transform:translateY(-2px); box-shadow:0 6px 0 #0fd1a4, 0 12px 28px rgba(100,255,218,.25);}
+    .btn-next:active{transform:translateY(2px); box-shadow:0 2px 0 #0fd1a4;}
+    .btn-wrap{display:flex; flex-direction:column; align-items:flex-end; margin-top:24px;}
+
+    .btn-new-tab-hint{text-align:right; font-size:11px; color:var(--muted); margin:6px 0 0; opacity:.8;}
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <span class="badge">🎮 Nível 6 · Phishing</span>
+    <h1 class="title">Links, URLs e Páginas Falsas</h1>
+    <p class="subtitle">Aprenda a inspecionar URLs, interpretar domínios e reconhecer páginas falsas usadas para captura de credenciais e outros dados sensíveis.</p>
+    <div class="xp">Objetivo: analisar links antes de clicar e reconhecer sinais de páginas fraudulentas</div>
+  </header>
+
+  <main class="wrap">
+    <aside class="toc pixel-card">
+      <h3 class="pixel-title">Mapa da Fase</h3>
+      <nav>
+        <a href="#visao">1. Visão Geral</a>
+        <a href="#estrutura">2. Estrutura de uma URL</a>
+        <a href="#tecnicas">3. Técnicas de URLs Maliciosas</a>
+        <a href="#encurtadores">4. Links Encurtados</a>
+        <a href="#paginas">5. Páginas Falsas</a>
+        <a href="#https">6. HTTPS e Certificados</a>
+        <a href="#verificacao">7. Boas Práticas de Verificação</a>
+        <a href="#fontes">8. Fontes</a>
+      </nav>
+    </aside>
+
+    <div class="content">
+      <section id="visao" class="pixel-card">
+        <h2>1) Visão Geral</h2>
+        <p>
+          Uma parte relevante das campanhas de phishing depende do envio de links que conduzem a páginas controladas pelo atacante. Nessas páginas, a vítima pode ser induzida a informar credenciais, dados bancários, códigos de autenticação ou outras informações sensíveis.
+        </p>
+        <p>
+          A análise segura de um link não depende apenas da aparência visual da mensagem. Ela exige observar o endereço com atenção, compreender qual é o domínio real e verificar se o contexto do pedido faz sentido. Em outras palavras, o objetivo desta fase é ensinar leitura crítica de URLs, e não apenas memorização de exemplos.
+        </p>
+        <div class="chip">🎯 Regra básica: não confie no link só porque ele parece familiar.</div>
+      </section>
+
+      <section id="estrutura" class="pixel-card mt24">
+        <h2>2) Estrutura de uma URL</h2>
+        <p>Entender os componentes de uma URL ajuda a localizar o elemento mais importante para a validação: o domínio efetivo.</p>
+        <ul>
+          <li><strong>Protocolo:</strong> <span class="kbd">https://</span></li>
+          <li><strong>Subdomínio:</strong> <span class="kbd">login.</span></li>
+          <li><strong>Domínio principal:</strong> <span class="kbd">site.com</span></li>
+          <li><strong>Caminho:</strong> <span class="kbd">/auth/verify</span></li>
+          <li><strong>Parâmetros:</strong> partes adicionais após <span class="kbd">?</span>, usadas para rastreio ou processamento</li>
+        </ul>
+        <div class="indicator">
+          <p class="small">Em <span class="kbd">login.site.com</span>, o domínio principal é <span class="kbd">site.com</span>. Já em <span class="kbd">site.com.seguro-login.ru</span>, o domínio principal é <span class="kbd">seguro-login.ru</span>, e não <span class="kbd">site.com</span>.</p>
+        </div>
+      </section>
+
+      <section id="tecnicas" class="pixel-card mt24">
+        <h2>3) Técnicas de URLs Maliciosas</h2>
+        <p>Atacantes costumam manipular endereços para criar sensação de familiaridade e reduzir a atenção da vítima. Entre as técnicas mais comuns, destacam-se:</p>
+        <ul>
+          <li><strong>Typosquatting:</strong> pequenas alterações visuais, como <span class="kbd">paypaI.com</span> em vez de <span class="kbd">paypal.com</span>.</li>
+          <li><strong>Subdomínios enganosos:</strong> uso de marcas conhecidas em posições que não correspondem ao domínio real, como <span class="kbd">banco.com.login.seguranca.site.ru</span>.</li>
+          <li><strong>Domínios excessivamente longos:</strong> o excesso de termos busca esconder a parte realmente relevante do endereço.</li>
+          <li><strong>Uso direto de IP:</strong> links como <span class="kbd">http://185.234.xx.xx</span> podem tentar evitar o uso de nomes de domínio reconhecíveis.</li>
+          <li><strong>Caracteres ambíguos:</strong> troca de letras por símbolos ou caracteres visualmente parecidos, especialmente em dispositivos móveis.</li>
+        </ul>
+        <div class="chip">🚩 Quanto mais confuso for o endereço, maior deve ser a cautela.</div>
+      </section>
+
+      <section id="encurtadores" class="pixel-card mt24">
+        <h2>4) Links Encurtados</h2>
+        <p>
+          Serviços de encurtamento ocultam o destino real da URL, o que dificulta a avaliação imediata do link. Eles podem ser usados legitimamente em redes sociais e campanhas de comunicação, mas também são comuns em golpes distribuídos por SMS, aplicativos de mensagem e postagens patrocinadas.
+        </p>
+        <ul>
+          <li><span class="kbd">bit.ly</span>, <span class="kbd">tinyurl</span>, <span class="kbd">t.co</span> e serviços semelhantes ocultam o endereço final.</li>
+          <li>Em mensagens inesperadas, links encurtados exigem cautela adicional.</li>
+          <li>Quando possível, o mais seguro é acessar o serviço pelo aplicativo oficial ou digitando o endereço conhecido manualmente.</li>
+        </ul>
+      </section>
+
+      <section id="paginas" class="pixel-card mt24">
+        <h2>5) Páginas Falsas</h2>
+        <div class="grid">
+          <div>
+            <p>Páginas falsas costumam reproduzir com fidelidade a identidade visual de serviços conhecidos, porque o objetivo do golpe é parecer plausível no primeiro olhar.</p>
+            <ul>
+              <li>Layout semelhante ao site original</li>
+              <li>Logotipos, cores e imagens copiadas</li>
+              <li>Campos de login, pagamento ou confirmação de cadastro</li>
+              <li>Solicitação de senha, código MFA, CPF, cartão ou dados bancários</li>
+            </ul>
+          </div>
+          <div class="indicator">
+            <p class="small">Uma página visualmente convincente ainda pode ser fraudulenta. A aparência do site não substitui a verificação do domínio, do contexto e do canal usado para chegar até ele.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="https" class="pixel-card mt24">
+        <h2>6) HTTPS e Certificados</h2>
+        <p>
+          HTTPS indica que a conexão entre o navegador e o site está criptografada. Isso é importante para segurança da comunicação, mas não prova que o site seja legítimo.
+        </p>
+        <ul>
+          <li>Golpistas podem obter certificados válidos para sites maliciosos.</li>
+          <li>O cadeado mostra proteção da conexão, não a intenção de quem controla a página.</li>
+          <li>Por isso, a verificação deve considerar domínio, contexto, origem do link e coerência da solicitação.</li>
+        </ul>
+        <div class="chip">🔒 HTTPS protege a transmissão dos dados; não garante que o destinatário seja confiável.</div>
+      </section>
+
+      <section id="verificacao" class="pixel-card mt24">
+        <h2>7) Boas Práticas de Verificação</h2>
+        <p>Antes de clicar ou inserir dados, adote uma rotina curta de validação:</p>
+        <ul>
+          <li> Passe o cursor sobre o link e observe o destino real, quando o dispositivo permitir.</li>
+          <li> Identifique o domínio principal e ignore distrações visuais no restante da URL.</li>
+          <li> Desconfie de links enviados sem contexto, especialmente em mensagens urgentes ou inesperadas.</li>
+          <li> Prefira acessar serviços digitando o endereço conhecido no navegador ou usando o aplicativo oficial.</li>
+          <li> Em caso de dúvida, confirme por outro canal legítimo antes de prosseguir.</li>
+        </ul>
+      </section>
+
+      <section id="fontes" class="pixel-card mt24">
+        <h2>8) Fontes</h2>
+        <p>Referências utilizadas e indicadas para aprofundamento:</p>
+        <ul>
+          <li>NIST. <em>Glossary</em>. Termo “phishing”.</li>
+          <li>NIST. <em>Phishing</em> — Small Business Cybersecurity Corner.</li>
+          <li>CISA. <em>Avoiding Social Engineering and Phishing Attacks</em>.</li>
+          <li>CISA. <em>Shopping Safely Online</em>.</li>
+          <li>CERT.br. <em>Cartilha de Segurança para Internet</em> e fascículos sobre phishing e golpes.</li>
+          <li>FTC. <em>How To Recognize and Avoid Phishing Scams</em> e alertas de proteção ao consumidor.</li>
+        </ul>
+      </section>
+
+      <footer class="mt32">
+        <div class="btn-wrap">
+          <button class="btn-next" onclick="window.top.location.href='https://sophia.ct.utfpr.edu.br/mod/lesson/view.php?id=2066'">Concluir Nível ▶</button>
+        <p class="btn-new-tab-hint">↙ Abre na guia atual</p>
+        </div>
+      </footer>
+    </div>
+  </main>
+</body>
+</html>

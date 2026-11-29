@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Nível 3 — Tipos de Phishing</title>
+  <meta name="description" content="Página gamificada: Tipos de Phishing — exemplos, indicadores e mitigação." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Press+Start+2P&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg: #1a1a1a;
+      --panel:#121932;
+      --panel-2:#0f1530;
+      --accent:#64ffda;
+      --accent-2:#00e5a8;
+      --ink:#e6f1ff;
+      --muted:#90a3bf;
+      --danger:#ff6b6b;
+      --ok:#7CFC00;
+      --warning:#ffd166;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; color:var(--ink); background:var(--bg);
+      font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background-image: radial-gradient(ellipse at 20% 0%, rgba(100,255,218,0.05) 0 60%, transparent 60%),
+                        radial-gradient(ellipse at 120% 10%, rgba(0,229,168,0.05) 0 60%, transparent 60%),
+                        linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px),
+                        linear-gradient(0deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+      background-size: auto, auto, 32px 32px, 32px 32px;
+    }
+    .wrap{display:grid; grid-template-columns:280px 1fr; gap:24px; max-width:1200px; margin:0 auto; padding:24px;}
+    @media(max-width:900px){.wrap{grid-template-columns:1fr;} .toc{position:static;}}
+
+    .pixel-card{background:linear-gradient(180deg,var(--panel)0%,var(--panel-2)100%);border:4px solid #1f2a4a;border-radius:18px;box-shadow:0 0 0 3px #0c132a,0 10px 24px rgba(0,0,0,.45);padding:20px;}
+    .pixel-title{font-family:'Press Start 2P',system-ui;letter-spacing:0.5px;}
+    header.hero{padding:28px 24px 0;max-width:1200px;margin:0 auto;}
+    .badge{display:inline-flex;gap:8px;align-items:center;font-size:12px;color:#0a1733;background:var(--accent);padding:8px 10px;border-radius:12px;font-weight:700;box-shadow:0 3px 0 #0fd1a4;}
+    .title{font-family:'Press Start 2P',system-ui;font-size:clamp(22px,3vw,40px);line-height:1.2;margin:16px 0 8px;}
+    .subtitle{color:var(--muted);margin:0 0 8px;font-size:15px;}
+    .xp{font-size:12px;color:var(--accent);text-transform:uppercase;letter-spacing:.12em;}
+
+    .toc{position:sticky;top:16px;height:fit-content;}
+    .toc h3{margin:0 0 12px;font-size:13px;text-transform:uppercase;letter-spacing:.14em;color:var(--muted);}
+    .toc a{display:block;color:var(--ink);text-decoration:none;padding:10px 12px;border-radius:12px;font-size:14px;}
+    .toc a:hover{background:#1b2447;}
+
+    section h2{font-family:'Press Start 2P',system-ui;font-size:18px;letter-spacing:.04em;margin:0 0 12px;}
+    section h3{margin:0 0 8px;}
+    section p{color:#d7e3ff;line-height:1.7;margin:0 0 12px;}
+    ul{margin:0 0 12px 18px;}
+    li{margin-bottom:6px;}
+
+    .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;}
+    @media(max-width:900px){.grid{grid-template-columns:1fr;}}
+
+    .tag{display:inline-block;background:#0f2240;border:1px solid #243458;padding:6px 10px;border-radius:8px;color:#b5c8ff;font-size:13px;margin-right:8px}
+    .indicator{background:rgba(255,255,255,0.04);padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.03);}
+
+    footer{text-align:center;color:var(--muted);padding:40px 0 60px;}
+    .mt24{margin-top:24px;}
+    .mt32{margin-top:32px;}
+    .sep{height:1px;background:#1b2c52;margin:16px 0;opacity:.7;}
+    .btn-next{display:inline-flex; align-items:center; gap:10px; font-family:'Press Start 2P',system-ui;
+      font-size:13px; color:#0a1733; background:var(--accent); text-decoration:none;
+      padding:14px 24px; border-radius:14px; border:none; cursor:pointer;
+      box-shadow:0 4px 0 #0fd1a4, 0 8px 24px rgba(100,255,218,.18);
+      transition:transform .1s, box-shadow .1s;}
+    .btn-next:hover{transform:translateY(-2px); box-shadow:0 6px 0 #0fd1a4, 0 12px 28px rgba(100,255,218,.25);}
+    .btn-next:active{transform:translateY(2px); box-shadow:0 2px 0 #0fd1a4;}
+    .btn-wrap{display:flex; flex-direction:column; align-items:flex-end; margin-top:24px;}
+
+    .btn-new-tab-hint{text-align:right; font-size:11px; color:var(--muted); margin:6px 0 0; opacity:.8;}
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <span class="badge">🎮 Nível 3 · Phishing Avançado</span>
+    <h1 class="title">Tipos de Phishing</h1>
+    <p class="subtitle">Exploração detalhada dos principais vetores de phishing, com foco em diferenças operacionais, sinais observáveis e medidas proporcionais de mitigação.</p>
+    <div class="xp">Objetivo: distinguir os tipos de phishing e reconhecer respostas adequadas em cada cenário</div>
+  </header>
+
+  <main class="wrap">
+    <aside class="toc pixel-card">
+      <h3 class="pixel-title">Mapa da Fase</h3>
+      <nav>
+        <a href="#overview">1. Visão Geral</a>
+        <a href="#email">2. Email Phishing</a>
+        <a href="#spear">3. Spear Phishing &amp; Whaling</a>
+        <a href="#sms_vishing">4. Smishing &amp; Vishing</a>
+        <a href="#social">5. Phishing em Redes Sociais</a>
+        <a href="#web">6. Pharming &amp; Clone</a>
+        <a href="#bec">7. BEC (Business Email Compromise)</a>
+        <a href="#emerging">8. Técnicas Emergentes</a>
+        <a href="#mitigacao">9. Mitigação &amp; Resposta</a>
+        <a href="#fontes">10. Fontes</a>
+      </nav>
+    </aside>
+
+    <div class="content">
+      <section id="overview" class="pixel-card">
+        <h2>1) Visão Geral</h2>
+        <p>Phishing é uma categoria de fraude baseada em engenharia social na qual o agressor tenta induzir a vítima a revelar credenciais, dados financeiros ou outras informações sensíveis, ou ainda a executar uma ação insegura, como abrir um anexo, aprovar um login ou acessar uma página falsa. Embora o e-mail continue sendo um vetor recorrente, o phishing também ocorre por SMS, chamadas telefônicas, redes sociais, aplicativos de mensagem e ambientes corporativos.</p>
+        <p>Nesta fase, o objetivo não é apenas memorizar nomes. O mais importante é perceber que cada tipo de phishing combina três elementos em proporções diferentes: o canal usado para abordar a vítima, o grau de personalização da mensagem e o tipo de ação que o atacante espera provocar. Entender essa diferença ajuda a reconhecer melhor o risco e evita respostas automáticas diante de mensagens aparentemente legítimas.</p>
+      </section>
+
+      <section id="email" class="pixel-card mt24">
+        <h2>2) Email Phishing em Massa</h2>
+        <div class="grid">
+          <div>
+            <p>O phishing em massa é distribuído para muitas pessoas ao mesmo tempo. Em vez de depender de conhecimento detalhado sobre uma vítima específica, esse modelo aposta em volume, repetição e temas amplos, como atualização de conta, cobrança, entrega, redefinição de senha ou alerta de segurança.</p>
+            <p>Seu objetivo é obter cliques, coletar credenciais ou levar ao download de arquivos maliciosos. Mesmo quando a mensagem parece genérica, ela costuma explorar urgência, medo de bloqueio ou curiosidade.</p>
+            <ul>
+              <li><strong>Vetores comuns:</strong> bases de e-mail comprometidas, listas compradas ilegalmente e disparos automatizados.</li>
+              <li><strong>Indicadores frequentes:</strong> domínio incomum, tom alarmista, erros de formatação, anexos inesperados e links que não correspondem ao serviço citado.</li>
+              <li><strong>Mitigação:</strong> filtros antispam, autenticação de e-mail, análise segura de anexos e revisão cuidadosa do remetente e do destino real do link.</li>
+            </ul>
+          </div>
+          <div class="indicator">
+            <div class="tag">Sinal útil</div>
+            <p>Mensagens em massa costumam ser verossímeis o suficiente para gerar pressa, mas superficiais demais quando a leitura é feita com calma. A combinação entre urgência e pouca especificidade é um padrão recorrente.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="spear" class="pixel-card mt24">
+        <h2>3) Spear Phishing &amp; Whaling</h2>
+        <p>No spear phishing, a mensagem é dirigida a uma pessoa ou grupo específico e usa informações contextuais para parecer autêntica. Isso pode incluir nome do destinatário, cargo, projeto em andamento, fornecedor conhecido, rotina acadêmica ou hierarquia institucional. O whaling é uma variação direcionada a pessoas em posições estratégicas, como gestores, diretores ou responsáveis por finanças.</p>
+        <ul>
+          <li><strong>Vetores:</strong> coleta prévia de informações em redes sociais, sites institucionais, documentos públicos, vazamentos e observação de rotina.</li>
+          <li><strong>Indicadores:</strong> referência correta a contexto real, pedido incomum fora do procedimento habitual, tentativa de reduzir verificação e apelo à autoridade ou confidencialidade.</li>
+          <li><strong>Mitigação:</strong> confirmar solicitações sensíveis por canal independente, adotar dupla validação para ações financeiras e desconfiar de urgência acompanhada de sigilo excessivo.</li>
+        </ul>
+        <p>Esse tipo costuma ser mais convincente do que o phishing em massa justamente porque troca quantidade por precisão. Por isso, a ausência de erros gramaticais não deve ser tratada como prova de legitimidade.</p>
+      </section>
+
+      <section id="sms_vishing" class="pixel-card mt24">
+        <h2>4) Smishing &amp; Vishing</h2>
+        <div class="grid">
+          <div>
+            <h3>Smishing</h3>
+            <p>Smishing é o phishing por SMS ou aplicativos de mensagem. Ele costuma usar links curtos, avisos de entrega, supostas cobranças, promoções ou alertas de conta para induzir a vítima a clicar rapidamente em telas pequenas, onde a inspeção do endereço é mais difícil.</p>
+            <ul>
+              <li><strong>Indicadores:</strong> remetente desconhecido, link encurtado, mensagem curta com urgência e instrução para agir fora do aplicativo oficial.</li>
+              <li><strong>Mitigação:</strong> não abrir links recebidos por mensagem sem verificação, acessar o serviço digitando o endereço manualmente ou pelo app oficial e reportar spam quando disponível.</li>
+            </ul>
+          </div>
+          <div>
+            <h3>Vishing</h3>
+            <p>Vishing é o phishing por voz. O atacante se apresenta como banco, suporte técnico, órgão público, empresa de entrega ou até colega de trabalho. O objetivo pode ser obter códigos de autenticação, dados bancários, redefinição de senha ou autorização para pagamentos.</p>
+            <ul>
+              <li><strong>Indicadores:</strong> pressão para agir imediatamente, pedido de código recebido por SMS, insistência em sigilo, recusa a permitir retorno por canal oficial.</li>
+              <li><strong>Mitigação:</strong> encerrar a chamada, procurar o número oficial por conta própria e registrar o ocorrido se houver tentativa de fraude.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section id="social" class="pixel-card mt24">
+        <h2>5) Phishing em Redes Sociais</h2>
+        <p>Em redes sociais, o phishing pode ocorrer por perfis falsos, mensagens diretas, anúncios enganosos, comentários com links suspeitos ou contas que imitam suporte oficial. O atacante explora a familiaridade visual da plataforma e a tendência do usuário a confiar em interações rápidas e informais.</p>
+        <ul>
+          <li><strong>Vetores:</strong> contas recém-criadas, páginas que imitam marcas, contatos não solicitados e supostos avisos de suporte ou recuperação de conta.</li>
+          <li><strong>Indicadores:</strong> baixa consistência do perfil, poucos seguidores, histórico limitado, solicitação para sair da plataforma ou acessar página externa de login.</li>
+          <li><strong>Mitigação:</strong> evitar clicar em links recebidos por DM, checar perfis verificados quando aplicável e ativar autenticação multifator nas contas.</li>
+        </ul>
+        <p>Esse tipo de golpe é especialmente eficaz porque mistura elementos de phishing com fraude por impersonação. Em outras palavras, nem sempre a meta inicial é roubar credenciais de imediato; às vezes, o agressor primeiro constrói confiança para explorar a vítima em etapas posteriores.</p>
+      </section>
+
+      <section id="web" class="pixel-card mt24">
+        <h2>6) Pharming, Clone &amp; Credential Harvesting</h2>
+        <p>Algumas variações se concentram menos na mensagem e mais na manipulação do ambiente de navegação. No pharming, a vítima pode ser redirecionada tecnicamente a uma página falsa mesmo acreditando que acessou o endereço correto. Já no clone phishing, o atacante reaproveita um e-mail legítimo ou muito parecido com ele e altera links ou anexos para versões maliciosas.</p>
+        <ul>
+          <li><strong>Pharming:</strong> redirecionamento malicioso por manipulação técnica, como problemas de resolução de nomes ou alterações indevidas em infraestrutura intermediária.</li>
+          <li><strong>Clone phishing:</strong> réplica de mensagem confiável, geralmente com aparência quase idêntica à original, mas com conteúdo trocado para capturar ação da vítima.</li>
+          <li><strong>Credential harvesting:</strong> páginas falsas que imitam formulários de login, recuperação de senha, assinatura eletrônica ou acesso institucional para coletar credenciais.</li>
+        </ul>
+        <p>Nessas modalidades, o usuário pode encontrar sinais visuais limitados. Por isso, práticas como verificar o domínio completo, desconfiar de redirecionamentos inesperados e usar autenticação resistente a phishing são especialmente relevantes.</p>
+      </section>
+
+      <section id="bec" class="pixel-card mt24">
+        <h2>7) BEC — Business Email Compromise</h2>
+        <p>O BEC é uma fraude que explora contas corporativas legítimas ou muito convincentes para induzir transferências, mudança de dados bancários, envio de documentos sensíveis ou quebra de rotina de aprovação. Em muitos casos, o atacante não usa anexos ou links evidentes. A força do golpe está na credibilidade do contexto.</p>
+        <ul>
+          <li><strong>Indicadores:</strong> alteração repentina de instruções de pagamento, pedido de urgência fora do fluxo normal, mudança sutil no domínio do remetente ou solicitação incomum vinda de alguém em posição de autoridade.</li>
+          <li><strong>Mitigação:</strong> confirmação por telefone em número previamente conhecido, segregação de funções, aprovação em duas etapas para pagamentos e revisão rigorosa de alteração de favorecido.</li>
+        </ul>
+        <p>Para ambientes organizacionais, o BEC merece atenção específica porque ele combina engenharia social, eventual comprometimento técnico e conhecimento de processo interno. Isso o torna menos ruidoso e, muitas vezes, mais danoso.</p>
+      </section>
+
+      <section id="emerging" class="pixel-card mt24">
+        <h2>8) Técnicas Emergentes</h2>
+        <div class="grid">
+          <div>
+            <h3>Deepfake e Voice Phishing</h3>
+            <p>O uso de inteligência artificial ampliou a capacidade de produzir mensagens mais persuasivas e até conteúdos sintéticos, como áudios que imitam vozes conhecidas. Em vez de substituir totalmente o phishing tradicional, essas técnicas tendem a reforçar a aparência de legitimidade em golpes já existentes.</p>
+            <ul>
+              <li><strong>Risco principal:</strong> aumento da confiança indevida em pedidos urgentes feitos por áudio, vídeo ou mensagens altamente personalizadas.</li>
+              <li><strong>Mitigação:</strong> confirmação por múltiplos canais, códigos de verificação internos e recusa de decisões sensíveis baseadas apenas em uma chamada ou mensagem.</li>
+            </ul>
+          </div>
+          <div>
+            <h3>Suporte Falso e QR Phishing</h3>
+            <p>Outra tendência é a combinação entre impersonação de suporte, mensagens em redes sociais e uso de QR codes para levar a páginas falsas, especialmente em dispositivos móveis. O QR code reduz a visibilidade do endereço antes do acesso e pode contornar hábitos de checagem mais cuidadosa.</p>
+            <ul>
+              <li><strong>Risco principal:</strong> redirecionar rapidamente para páginas de login, pagamento ou instalação de aplicativos maliciosos.</li>
+              <li><strong>Mitigação:</strong> validar contas de suporte, evitar escanear códigos recebidos sem contexto confiável e preferir acessar serviços por canais oficiais já conhecidos.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section id="mitigacao" class="pixel-card mt24">
+        <h2>9) Mitigação &amp; Resposta</h2>
+        <p>Não existe uma única defesa suficiente contra todas as formas de phishing. A resposta mais eficaz combina controles técnicos, procedimentos claros e comportamento atento do usuário.</p>
+        <ul>
+          <li><strong>Tecnologia:</strong> autenticação de e-mail, filtros antispam, sandbox para anexos, autenticação multifator e monitoramento de logins suspeitos.</li>
+          <li><strong>Processos:</strong> confirmação fora da banda para pagamentos e mudanças críticas, fluxos formais de aprovação e canais de reporte acessíveis.</li>
+          <li><strong>Pessoas:</strong> treinamento contínuo, prática com simulações e desenvolvimento de hábitos de verificação antes de clicar, responder ou autorizar.</li>
+          <li><strong>Resposta:</strong> se houver interação com a fraude, interromper o processo, reportar imediatamente, trocar senhas, revogar sessões, preservar evidências e acionar suporte ou equipe responsável.</li>
+        </ul>
+        <p>Em termos pedagógicos, a principal lição desta fase é simples: tipos diferentes de phishing exigem atenção a sinais diferentes. O nome da técnica importa menos do que a capacidade de reconhecer o padrão de manipulação e interromper a ação antes que ela produza dano.</p>
+      </section>
+
+      <section id="fontes" class="pixel-card mt24">
+        <h2>10) Fontes</h2>
+        <ul>
+          <li>NIST. <em>Glossary: Phishing</em>.</li>
+          <li>NIST. <em>Glossary: Pharming</em>.</li>
+          <li>CISA. <em>Phishing Guidance: Stopping the Attack Cycle at Phase One</em>.</li>
+          <li>CISA. <em>Avoiding Social Engineering and Phishing Attacks</em>.</li>
+          <li>CISA. <em>Implementing Phishing-Resistant MFA</em>.</li>
+          <li>FTC. <em>How To Recognize and Avoid Phishing Scams</em>.</li>
+          <li>FTC. <em>How To Recognize and Report Spam Text Messages</em>.</li>
+          <li>FTC. <em>How To Avoid a Government Impersonation Scam</em>.</li>
+          <li>FBI. <em>Business Email Compromise</em>.</li>
+          <li>IC3. <em>Business Email Compromise: The $55 Billion Scam</em>.</li>
+          <li>APWG. <em>Phishing Activity Trends Reports</em>.</li>
+        </ul>
+      </section>
+
+      <footer class="mt32">
+        <div class="btn-wrap">
+          <button class="btn-next" onclick="window.top.location.href='https://sophia.ct.utfpr.edu.br/mod/lesson/view.php?id=2063'">Concluir Nível ▶</button>
+        <p class="btn-new-tab-hint">↙ Abre na guia atual</p>
+        </div>
+      </footer>
+    </div>
+  </main>
+</body>
+</html>

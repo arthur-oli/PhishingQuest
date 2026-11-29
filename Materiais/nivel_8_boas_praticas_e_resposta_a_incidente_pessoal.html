@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Nível 8 — Boas Práticas e Resposta a Incidente Pessoal</title>
+  <meta name="description" content="Página gamificada: boas práticas de segurança e resposta a incidente no nível pessoal." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Press+Start+2P&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#1a1a1a; --panel:#121932; --panel-2:#0f1530; --accent:#64ffda; --accent-2:#00e5a8;
+      --ink:#e6f1ff; --muted:#90a3bf; --danger:#ff6b6b; --ok:#7CFC00; --warning:#ffd166;
+    }
+    *{box-sizing:border-box} html,body{height:100%}
+    body{
+      margin:0; color:var(--ink); background:var(--bg);
+      font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background-image:
+        radial-gradient(ellipse at 20% 0%, rgba(100,255,218,.05) 0 60%, transparent 60%),
+        radial-gradient(ellipse at 120% 10%, rgba(0,229,168,.05) 0 60%, transparent 60%),
+        linear-gradient(90deg, rgba(255,255,255,.02) 1px, transparent 1px),
+        linear-gradient(0deg, rgba(255,255,255,.02) 1px, transparent 1px);
+      background-size:auto, auto, 32px 32px, 32px 32px;
+    }
+    .wrap{display:grid; grid-template-columns:280px 1fr; gap:24px; max-width:1200px; margin:0 auto; padding:24px;}
+    @media(max-width:900px){.wrap{grid-template-columns:1fr;} .toc{position:static;}}
+
+    .pixel-card{background:linear-gradient(180deg,var(--panel) 0%,var(--panel-2) 100%);
+      border:4px solid #1f2a4a; border-radius:18px; box-shadow:0 0 0 3px #0c132a,0 10px 24px rgba(0,0,0,.45); padding:20px;}
+    .pixel-title{font-family:'Press Start 2P',system-ui; letter-spacing:.5px;}
+    header.hero{padding:28px 24px 0; max-width:1200px; margin:0 auto;}
+    .badge{display:inline-flex; gap:8px; align-items:center; font-size:12px; color:#0a1733; background:var(--accent);
+      padding:8px 10px; border-radius:12px; font-weight:700; box-shadow:0 3px 0 #0fd1a4;}
+    .title{font-family:'Press Start 2P',system-ui; font-size:clamp(22px,3vw,40px); line-height:1.2; margin:16px 0 8px;}
+    .subtitle{color:var(--muted); margin:0 0 8px; font-size:15px;}
+    .xp{font-size:12px; color:var(--accent); text-transform:uppercase; letter-spacing:.12em;}
+
+    .toc{position:sticky; top:16px; height:fit-content;}
+    .toc h3{margin:0 0 12px; font-size:13px; text-transform:uppercase; letter-spacing:.14em; color:var(--muted);}
+    .toc a{display:block; color:var(--ink); text-decoration:none; padding:10px 12px; border-radius:12px; font-size:14px;}
+    .toc a:hover{background:#1b2447;}
+
+    section h2{font-family:'Press Start 2P',system-ui; font-size:18px; letter-spacing:.04em; margin:0 0 12px;}
+    section p{color:#d7e3ff; line-height:1.7; margin:0 0 12px;}
+    ul{margin:0 0 12px 18px;}
+
+    .grid{display:grid; grid-template-columns:repeat(2,1fr); gap:16px;}
+    @media(max-width:900px){.grid{grid-template-columns:1fr;}}
+
+    .chip{display:inline-flex; gap:6px; align-items:center; padding:6px 10px; background:#0f2240; border:1px solid #243458;
+      color:#b5c8ff; border-radius:999px; font-size:12px;}
+    .check{display:inline-block; width:10px; height:10px; background:var(--ok); box-shadow:0 0 0 3px #0a1733 inset;}
+    .indicator{background:rgba(255,255,255,.04); padding:10px; border-radius:10px; border:1px solid rgba(255,255,255,.03);}
+
+    footer{text-align:center; color:var(--muted); padding:40px 0 60px;}
+    .mt24{margin-top:24px;} .mt32{margin-top:32px;} .sep{height:1px; background:#1b2c52; margin:16px 0; opacity:.7;}
+    .small{font-size:12px;} .muted{color:var(--muted);} 
+    .btn-next{display:inline-flex; align-items:center; gap:10px; font-family:'Press Start 2P',system-ui;
+      font-size:13px; color:#0a1733; background:var(--accent); text-decoration:none;
+      padding:14px 24px; border-radius:14px; border:none; cursor:pointer;
+      box-shadow:0 4px 0 #0fd1a4, 0 8px 24px rgba(100,255,218,.18);
+      transition:transform .1s, box-shadow .1s;}
+    .btn-next:hover{transform:translateY(-2px); box-shadow:0 6px 0 #0fd1a4, 0 12px 28px rgba(100,255,218,.25);}
+    .btn-next:active{transform:translateY(2px); box-shadow:0 2px 0 #0fd1a4;}
+    .btn-wrap{display:flex; flex-direction:column; align-items:flex-end; margin-top:24px;}
+
+    .btn-new-tab-hint{text-align:right; font-size:11px; color:var(--muted); margin:6px 0 0; opacity:.8;}
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <span class="badge">🎮 Nível 8 · Defesa</span>
+    <h1 class="title">Boas Práticas e Resposta a Incidente Pessoal</h1>
+    <p class="subtitle">Como reduzir riscos no cotidiano digital e como reagir com rapidez e método ao suspeitar de comprometimento de conta, dispositivo ou dado pessoal.</p>
+    <div class="xp">Objetivo: agir corretamente antes, durante e após um incidente de segurança</div>
+  </header>
+
+  <main class="wrap">
+    <aside class="toc pixel-card">
+      <h3 class="pixel-title">Mapa da Fase</h3>
+      <nav>
+        <a href="#visao">1. Visão Geral</a>
+        <a href="#boas">2. Boas Práticas Essenciais</a>
+        <a href="#rotina">3. Hábitos Seguros no Dia a Dia</a>
+        <a href="#detectar">4. Como Identificar um Incidente</a>
+        <a href="#resposta">5. Resposta Imediata</a>
+        <a href="#recuperacao">6. Recuperação e Aprendizado</a>
+        <a href="#fontes">7. Fontes</a>
+      </nav>
+    </aside>
+
+    <div class="content">
+      <section id="visao" class="pixel-card">
+        <h2>1) Visão Geral</h2>
+        <p>
+          Segurança pessoal em meios digitais depende menos de uma ferramenta isolada e mais da combinação entre <strong>hábitos preventivos</strong>, <strong>capacidade de reconhecer sinais anormais</strong> e <strong>resposta rápida</strong> quando algo sai do esperado. Nem todo incidente é totalmente evitável, mas a adoção de medidas simples reduz a probabilidade de comprometimento e limita o impacto caso ele ocorra.
+        </p>
+        <p>
+          Nesta fase, o foco está no usuário: proteger contas, dispositivos e dados, identificar indícios de fraude ou invasão e saber quais ações devem ser tomadas imediatamente para conter danos, recuperar o acesso e registrar o ocorrido.
+        </p>
+        <div class="chip">🎯 Segurança digital é prática contínua, não reação improvisada.</div>
+      </section>
+
+      <section id="boas" class="pixel-card mt24">
+        <h2>2) Boas Práticas Essenciais</h2>
+        <ul>
+          <li> Use senhas longas, fortes e exclusivas para cada serviço importante.</li>
+          <li> Ative autenticação multifator, de preferência em aplicativos autenticadores ou chaves físicas quando disponíveis.</li>
+          <li> Mantenha sistema operacional, navegador e aplicativos atualizados para reduzir exposição a falhas conhecidas.</li>
+          <li> Faça backups regulares dos dados relevantes e mantenha ao menos uma cópia protegida contra alteração ou exclusão acidental.</li>
+          <li> Bloqueie a tela do dispositivo, proteja o acesso local e revise periodicamente as configurações de segurança das contas.</li>
+        </ul>
+      </section>
+
+      <section id="rotina" class="pixel-card mt24">
+        <h2>3) Hábitos Seguros no Dia a Dia</h2>
+        <div class="grid">
+          <div>
+            <ul>
+              <li>Desconfie de mensagens com urgência artificial, pressão emocional ou pedidos incomuns de dados e códigos.</li>
+              <li>Evite reutilizar senhas entre e-mail, redes sociais, banco, armazenamento em nuvem e serviços acadêmicos ou profissionais.</li>
+              <li>Revise permissões de aplicativos e extensões, especialmente quando pedem acesso amplo a arquivos, câmera, microfone ou contatos.</li>
+              <li>Prefira redes confiáveis e evite realizar atividades sensíveis em conexões públicas sem proteção adequada.</li>
+              <li>Use somente canais oficiais para instalar aplicativos, redefinir senhas e resolver supostos problemas de conta.</li>
+            </ul>
+          </div>
+          <div class="indicator">
+            <p class="small">Incidentes pessoais frequentemente começam com pequenas decisões de rotina: um clique precipitado, uma senha repetida ou um pedido aceito sem verificação.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="detectar" class="pixel-card mt24">
+        <h2>4) Como Identificar um Incidente</h2>
+        <p>
+          Um incidente pessoal pode envolver conta comprometida, dispositivo infectado, exposição indevida de dados ou fraude em andamento. Nem sempre os sinais aparecem de forma dramática; por isso, vale observar alterações de comportamento do serviço ou do equipamento.
+        </p>
+        <ul>
+          <li>Logins, redefinições de senha ou códigos de autenticação solicitados sem sua iniciativa.</li>
+          <li>Mensagens enviadas em seu nome, publicações não reconhecidas ou alteração inesperada de dados de perfil.</li>
+          <li>Arquivos inacessíveis, comportamento anormal do sistema, lentidão incomum ou janelas suspeitas pedindo ação imediata.</li>
+          <li>Alertas de segurança sobre novos dispositivos, novas localizações ou acessos fora do padrão.</li>
+          <li>Cobranças, transações ou alterações em serviços financeiros que você não autorizou.</li>
+        </ul>
+        <div class="chip">🚩 Suspeita consistente deve ser tratada como sinal de alerta, não como detalhe sem importância.</div>
+      </section>
+
+      <section id="resposta" class="pixel-card mt24">
+        <h2>5) Resposta Imediata</h2>
+        <p>
+          A primeira resposta deve priorizar <strong>contenção</strong>, <strong>proteção do acesso</strong> e <strong>preservação de evidências</strong>. Agir rápido faz diferença, mas agir sem método pode dificultar a recuperação.
+        </p>
+        <ul>
+          <li> Interrompa a ação suspeita: feche a página, encerre a conversa, não continue o fluxo iniciado pelo golpe.</li>
+          <li> Se houver indício de comprometimento do dispositivo, desconecte-o da rede antes de seguir com novas ações.</li>
+          <li> Troque as senhas das contas afetadas e das contas críticas associadas, começando pelo e-mail principal.</li>
+          <li> Revogue sessões ativas, dispositivos conectados e métodos de autenticação que possam ter sido expostos.</li>
+          <li> Preserve evidências úteis, como e-mails, números de telefone, capturas de tela, URLs, horários e notificações recebidas.</li>
+          <li> Em contexto institucional, comunique imediatamente o suporte, o time de TI ou o canal oficial de segurança.</li>
+        </ul>
+      </section>
+
+      <section id="recuperacao" class="pixel-card mt24">
+        <h2>6) Recuperação e Aprendizado</h2>
+        <p>
+          Após a contenção inicial, a etapa de recuperação busca restabelecer o uso seguro das contas e dispositivos e reduzir a chance de recorrência. Em incidentes pessoais, isso envolve restaurar acessos, confirmar a integridade dos dados e revisar comportamentos que facilitaram o problema.
+        </p>
+        <ul>
+          <li>Revise e fortaleça senhas, fatores de autenticação e opções de recuperação de conta.</li>
+          <li>Verifique regras de encaminhamento de e-mail, aplicativos conectados, permissões concedidas e dispositivos autorizados.</li>
+          <li>Restaure dados somente a partir de backups confiáveis e, quando possível, verificados.</li>
+          <li>Monitore por algum tempo as contas afetadas para identificar novos acessos, tentativas de fraude ou reutilização de dados expostos.</li>
+          <li>Se o incidente envolver dados pessoais em contexto organizacional, o registro e a comunicação adequados podem ser necessários conforme a situação e o regime aplicável.</li>
+          <li>Transforme o incidente em aprendizado prático: entender o erro ajuda a reduzir repetição.</li>
+        </ul>
+        <div class="indicator"><p class="small">Recuperar não significa apenas voltar a usar a conta, mas restabelecer confiança, controle e previsibilidade sobre o ambiente digital.</p></div>
+      </section>
+
+      <section id="fontes" class="pixel-card mt24">
+        <h2>7) Fontes</h2>
+        <ul>
+          <li>NIST SP 800-63B — orientações sobre autenticação e boas práticas para uso de segredos e fatores adicionais.</li>
+          <li>NIST SP 800-61 Rev. 2 e NIST SP 800-184 — fundamentos de tratamento e recuperação de incidentes.</li>
+          <li>CISA Cybersecurity Performance Goals — recomendações sobre MFA, backups, atualização e resposta.</li>
+          <li>CERT.br — Cartilha de Segurança para Internet, fascículos de backup, golpes, contas e aplicativos.</li>
+          <li>ANPD e LGPD — referências sobre comunicação de incidente de segurança com dados pessoais em contextos aplicáveis.</li>
+        </ul>
+      </section>
+
+      <footer class="mt32">
+        <div class="btn-wrap">
+          <button class="btn-next" onclick="window.top.location.href='https://sophia.ct.utfpr.edu.br/mod/lesson/view.php?id=2068'">Concluir Nível ▶</button>
+        <p class="btn-new-tab-hint">↙ Abre na guia atual</p>
+        </div>
+      </footer>
+    </div>
+  </main>
+</body>
+</html>
